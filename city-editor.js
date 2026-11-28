@@ -609,6 +609,7 @@
   ]};
   let topic='selectors',index=0,pending=null,request=0,done=false;
   const apply=()=>frame.contentWindow?.postMessage({type:'NOCTURNE_APPLY_CSS',css:input.value},'*');
+  const resetInteractions=()=>frame.contentWindow?.postMessage({type:'NOCTURNE_RESET_INTERACTIONS'},'*');
   const setStatus=(s,kind='')=>{status.textContent=s;status.className='status'+(kind?' '+kind:'');};
   const current=()=>topics[topic].tasks[index];
   $('city-legend').innerHTML=renderCityLegend();
@@ -634,13 +635,13 @@
     $('progress').style.width=((index+1)/data.tasks.length*100)+'%';
     input.value='';pending=null;done=false;$('check').disabled=false;
     document.querySelectorAll('.help[open]').forEach(x=>x.open=false);
-    setStatus('Изменения сразу видны в городе.');apply();
+    setStatus('Изменения сразу видны в городе.');resetInteractions();apply();
     document.querySelectorAll('.topic').forEach(b=>b.classList.toggle('active',b.dataset.topic===topic));
   }
   document.querySelectorAll('.topic').forEach(b=>b.addEventListener('click',()=>{topic=b.dataset.topic;index=0;render();}));
 
   input.addEventListener('input',()=>{apply();if(done){done=false;$('check').disabled=false;}});
-  frame.addEventListener('load',apply);
+  frame.addEventListener('load',()=>{resetInteractions();apply();});
   $('reset').addEventListener('click',()=>{pending=null;done=false;input.value='';$('check').disabled=false;apply();setStatus('Код очищен.');});
   $('insert').addEventListener('click',()=>{input.value=current().solution;apply();setStatus('Решение вставлено в редактор.');});
   $('previous').addEventListener('click',()=>{if(index>0){index--;render();}});
