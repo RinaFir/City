@@ -113,7 +113,7 @@
       });
       document.addEventListener('pointerout', refreshSelectorPreview);
 
-      const previewPseudoPattern = /::(before|after|first-letter|first-line|selection|placeholder)\\b/g;
+      const previewPseudoPattern = /::(before|after|first-letter|first-line|selection|placeholder)\b/g;
       function refreshSelectorPreview() {
         document.querySelectorAll('[data-nocturne-selected]').forEach(node => node.removeAttribute('data-nocturne-selected'));
         try {
