@@ -104,3 +104,60 @@ body{overflow:hidden}
 .terminal-controls button{padding:2px 4px;font-size:5px}
 }
 @media(max-width:360px){.building-sign b{font-size:5px}.scene-caption span:last-child{font-size:6px}}
+
+
+/* Approved photo mockup: preserve the supplied city composition as-is. */
+.city{
+  height:clamp(360px,56.25vw,590px);
+  min-height:360px;
+  background:#172a49;
+}
+.city-reference{
+  position:absolute;inset:0;width:100%;height:100%;
+  display:block;object-fit:cover;object-position:center;
+}
+.sky,.skyline,.elevated-line,.foreground{display:none}
+.district{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+.building{
+  position:absolute;bottom:auto;display:block;overflow:visible;
+  background:transparent;border:0;box-shadow:none;transform:none;
+  pointer-events:auto;
+}
+.building:before,.building:after{display:none}
+.building-left{
+  left:26.5%;top:25%;width:13%;height:54%;
+  clip-path:polygon(17% 28%,34% 28%,34% 13%,49% 13%,49% 4%,64% 4%,64% 0,77% 0,77% 35%,100% 35%,100% 100%,0 100%,0 31%);
+}
+.building-center{
+  left:49.5%;top:42%;width:9.5%;height:38%;
+  clip-path:polygon(18% 8%,35% 8%,35% 0,60% 0,60% 9%,83% 9%,83% 18%,100% 18%,100% 100%,0 100%,0 17%);
+}
+.building-right{
+  left:67%;top:31%;width:13.5%;height:51%;
+  clip-path:polygon(0 10%,17% 10%,17% 0,83% 0,83% 8%,100% 8%,100% 100%,0 100%);
+}
+.roof,.building-sign,.building-base{display:none}
+.building-floors{
+  position:absolute;inset:10% 13% 5%;display:flex;
+  flex-direction:column;justify-content:space-around;gap:4px;padding:0;
+}
+.floor{
+  display:flex;flex:1;min-height:0;align-items:stretch;
+  gap:4px;padding:0;background:transparent;border:0;
+}
+.window{
+  display:block;flex:1;min-width:2px;
+  background:transparent;border:1px solid transparent;box-shadow:none;
+}
+.window.lit,.window.pink,.window.teal{background:transparent;border-color:transparent;box-shadow:none}
+.control-terminal{
+  right:10px;bottom:9px;
+  background:#101a2acc;border-color:#8390a055;box-shadow:none;
+}
+@media(max-width:600px){
+  .city{height:clamp(360px,100vw,470px);min-height:360px}
+  .building-left{left:26.5%;top:25%;width:13%;height:54%}
+  .building-center{left:49.5%;top:42%;width:9.5%;height:38%}
+  .building-right{left:67%;top:31%;width:13.5%;height:51%}
+  .control-terminal{right:6px;bottom:6px;width:188px}
+}
