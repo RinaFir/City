@@ -168,12 +168,20 @@
       ['article','Здание','Каждое основное здание — элемент article. Селектор тега пишется без точки.'],
       ['i','Окно','Каждое окно — элемент i с классом window.'],
       ['header','Шапка здания','Содержит номер и название здания.'],
-      ['b','Название здания','Текстовое название внутри шапки.'],
-      ['span','Вспомогательный элемент','Используется для номера, входа и декоративных частей.'],
-      ['div','Контейнер/слой','Используется для этажей, крыш, фона и других групп сцены.'],
+      ['b','Название здания','Текстовое название внутри шапки здания.'],
+      ['span','Вспомогательный элемент','Используется для номера и других частей сцены.'],
+      ['div','Контейнер/слой','Используется для этажей, крыш и других групп сцены.'],
       ['section','Смысловая область','Группирует квартал зданий.'],
-      ['main','Основная область сцены','Корневой основной элемент городской сцены.'],
-      ['small','Мелкая подпись','Элемент подписи CSS-класса на фасаде.'],
+      ['main','Основная область сцены','Корневой контейнер города.'],
+      ['small','Мелкая подпись','Подпись CSS-класса на фасаде.']
+    ]}
+  ];
+  const renderCityLegend=()=>cityLegend.map(group=>'<details class="legend-group"><summary>'+group.title+' <span>'+group.items.length+'</span></summary><div class="class-list">'+group.items.map(([selector,label,description])=>'<button type="button" class="class-chip" data-selector="'+selector.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" title="'+description.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'"><code>'+selector+'</code><span><strong>'+label+'</strong>'+description+'</span></button>').join('')+'</div></details>').join('')+'<p class="legend-note">Классы с точкой, ID с #, атрибуты в квадратных скобках, теги — без префикса. В одной записи может быть несколько классов: например, .window.lit.teal.</p>';
+
+  const basicSelectorReference={title:'Простые селекторы и сочетание признаков',items:[
+    ['Селектор тега','Выбирает элементы по названию HTML-тега.',[
+      ['Пример','article выбирает все элементы article. Точка и решётка здесь не нужны.']
+    ]],
     ['.class — класс','Выбирает элементы, у которых есть указанный класс.',[
       ['Пример','.window выбирает все окна. Один и тот же класс может быть у многих элементов.']
     ]],
@@ -380,36 +388,22 @@
       ['Важно','Пустое поле без required обычно не считается ошибочным только из-за отсутствия значения. Для обязательного пустого поля может сработать :invalid.']
     ]]
   ]};
-  const formStateReference={title:'Псевдоклассы состояния и элементы формы',items:[
-    [':focus — элемент в фокусе','Совпадает с элементом, который сейчас принимает клавиатурный ввод или другое направленное взаимодействие. Фокус обычно устанавливается нажатием на поле или переходом клавишей Tab.',[
-      ['Пример','.building:focus выбирает поле email, пока оно находится в фокусе.'],
-      ['Проверка','Нажми на поле ввода, затем нажми «Проверить» в панели заданий.']
+  const cityInteractionReference={title:'Псевдоклассы взаимодействия с городскими зданиями',items:[
+    [':hover — наведение указателя','Совпадает с элементом, над которым находится указатель мыши или другого указывающего устройства.',[
+      ['Пример','.building:hover выбирает здание, пока указатель находится над его областью.'],
+      ['Окна','.window:hover выбирает отдельное окно под указателем.']
     ]],
-    [':focus-visible — фокус, который нужно показать','Совпадает с элементом в фокусе, когда браузер считает, что визуальный индикатор фокуса необходим. Чаще всего это происходит при навигации клавиатурой.',[
-      ['Пример','.building:focus-visible выбирает кнопку CONNECT при переходе к ней клавишей Tab.'],
-      ['Отличие от :focus','Элемент может быть в фокусе, но не соответствовать :focus-visible, если фокус получен мышью и браузер не считает индикатор необходимым.']
+    [':focus — элемент в фокусе','Совпадает с элементом, который получил фокус и может принимать направленное взаимодействие. В этой сцене фокусируемыми сделаны сами здания.',[
+      ['Пример','.building-center:focus выбирает центральную башню после нажатия на неё или перехода к ней клавишей Tab.']
     ]],
-    [':focus-within — контейнер с фокусом внутри','Совпадает с контейнером, если сам контейнер или любой его потомок находится в фокусе.',[
-      ['Пример','.building:focus-within выбирает форму, когда курсор находится в одном из её полей или кнопок.']
+    [':focus-visible — видимый клавиатурный фокус','Совпадает с элементом в фокусе, когда браузер считает, что индикатор фокуса следует показать. Обычно это происходит при навигации клавиатурой.',[
+      ['Пример','.building-left:focus-visible выбирает левое здание, когда фокус получен клавиатурой.']
     ]],
-    [':active — элемент в момент нажатия','Совпадает с элементом в активный момент взаимодействия: например, пока пользователь нажимает кнопку мышью.',[
-      ['Пример','.building:active выбирает кнопку CONNECT во время нажатия.']
+    [':focus-within — фокус внутри элемента','Совпадает с контейнером, если фокус находится на нём самом или на любом его потомке.',[
+      ['Пример','.building:focus-within выбирает здание, когда фокус находится на самом здании или внутри него.']
     ]],
-    [':checked — отмеченный переключатель','Совпадает с отмеченным checkbox или выбранным radio. Состояние меняется при взаимодействии пользователя или программном изменении checked.',[
-      ['Пример','.building:checked выбирает флажок ACCESS только после установки отметки.']
-    ]],
-    [':disabled и :enabled — доступность управления','Выбирают соответственно отключённые и доступные для взаимодействия элементы управления формы.',[
-      ['Примеры','.building:disabled выбирает заблокированную кнопку; .building:enabled — доступную кнопку.']
-    ]],
-    [':required и :optional — обязательность поля','Выбирают элементы формы с атрибутом required и без него. Это состояние задаётся HTML-разметкой.',[
-      ['Примеры','.building:required — обязательное поле; .building:optional — необязательное поле.']
-    ]],
-    [':valid и :invalid — корректность значения','Проверяют текущее значение поля по встроенным правилам HTML-валидации: типу поля, обязательности и другим ограничениям.',[
-      ['Примеры','.building:invalid совпадает с пустым обязательным email-полем или неверным адресом; .building:valid — с корректным адресом.'],
-      ['Проверка','Введи корректный адрес электронной почты, чтобы переключить поле из invalid в valid.']
-    ]],
-    ['::placeholder — текст-подсказка поля','Псевдоэлемент обращается к отображаемому тексту placeholder внутри поля ввода. Это не само поле и не введённое значение.',[
-      ['Пример','.building::placeholder выбирает текст-подсказку в поле email.']
+    [':active — момент нажатия','Совпадает с элементом в активный момент указательного взаимодействия — например, пока пользователь нажимает на здание.',[
+      ['Пример','.building-right:active выбирает правое здание во время нажатия.']
     ]]
   ]};
   const pseudoElementReference={title:'Псевдоэлементы: части и созданные области элемента',items:[
@@ -524,8 +518,8 @@
       {section:'Позиционные псевдоклассы',title:'Выбери нечётные этажи',prompt:'Выбери этажи на нечётных позициях во всех трёх зданиях: первый, третий, пятый и далее.',hint:':nth-child(odd) выбирает позиции 1, 3, 5… Используй odd вместо формулы.',reference:[pseudoClassReference],solution:'.building-floors > .floor:nth-child(odd) {\n  \n}',check:{mode:'selector',selector:'.building-floors > .floor:nth-child(odd)',mustContain:['.floor',':nth-child(odd)']}},
       {section:'Позиционные псевдоклассы',title:'Выбери чётные этажи',prompt:'Выбери этажи на чётных позициях во всех трёх зданиях: второй, четвёртый, шестой и далее.',hint:':nth-child(even) выбирает позиции 2, 4, 6…',reference:[pseudoClassReference],solution:'.building-floors > .floor:nth-child(even) {\n  \n}',check:{mode:'selector',selector:'.building-floors > .floor:nth-child(even)',mustContain:['.floor',':nth-child(even)']}},
       {section:'Позиционные псевдоклассы',title:'Выбери этажи по чётности с конца',prompt:'Выбери каждый второй этаж, если считать позиции снизу вверх: второй с конца, четвёртый с конца и далее.',hint:':nth-last-child(even) считает все дочерние элементы от последнего к первому и выбирает чётные позиции.',reference:[pseudoClassReference],solution:'.building-floors > .floor:nth-last-child(even) {\n  \n}',check:{mode:'selector',selector:'.building-floors > .floor:nth-last-child(even)',mustContain:['.floor',':nth-last-child(even)']}},
-      {section:'Позиционные псевдоклассы',title:'Сравни номер ребёнка и номер тега',prompt:'Выбери кнопку CONNECT. Внутри панели она стоит второй среди всех детей контейнера .building.',hint:':nth-child(2) считает все элементы-дети, включая label. Здесь второй ребёнок — первая кнопка CONNECT.',reference:[pseudoClassReference],solution:'.building > button:nth-child(2) {\n  \n}',check:{mode:'selector',selector:'.building > button:nth-child(2)',mustContain:['.building','button',':nth-child(2)']}},
-      {section:'Позиционные псевдоклассы',title:'Посчитай только кнопки',prompt:'Выбери кнопку LOCKED. Она вторая кнопка внутри .building, хотя среди всех детей контейнера стоит третьей.',hint:':nth-of-type(2) считает только соседние элементы того же HTML-тега. Поле label перед кнопками в нумерацию button не входит.',reference:[pseudoClassReference],solution:'.building > button:nth-of-type(2) {\n  \n}',check:{mode:'selector',selector:'.building > button:nth-of-type(2)',mustContain:['.building','button',':nth-of-type(2)']}},
+      {section:'Позиционные псевдоклассы',title:'Сравни номер ребёнка и номер тега',prompt:'Выбери кнопку CONNECT. Внутри панели она стоит второй среди всех детей контейнера .terminal-controls.',hint:':nth-child(2) считает все элементы-дети, включая label. Здесь второй ребёнок — первая кнопка CONNECT.',reference:[pseudoClassReference],solution:'.terminal-controls > button:nth-child(2) {\n  \n}',check:{mode:'selector',selector:'.terminal-controls > button:nth-child(2)',mustContain:['.terminal-controls','button',':nth-child(2)']}},
+      {section:'Позиционные псевдоклассы',title:'Посчитай только кнопки',prompt:'Выбери кнопку LOCKED. Она вторая кнопка внутри .terminal-controls, хотя среди всех детей контейнера стоит третьей.',hint:':nth-of-type(2) считает только соседние элементы того же HTML-тега. Поле label перед кнопками в нумерацию button не входит.',reference:[pseudoClassReference],solution:'.terminal-controls > button:nth-of-type(2) {\n  \n}',check:{mode:'selector',selector:'.terminal-controls > button:nth-of-type(2)',mustContain:['.terminal-controls','button',':nth-of-type(2)']}},
       {section:'Позиционные псевдоклассы',title:'Выбери первые окна этажей',prompt:'Выбери первое окно в каждом этаже всех зданий.',hint:':first-of-type выбирает первый элемент своего HTML-типа среди соседей. Здесь все окна — элементы i.',reference:[pseudoClassReference],solution:'.window:first-of-type {\n  \n}',check:{mode:'selector',selector:'.window:first-of-type',mustContain:['.window',':first-of-type']}},
       {section:'Позиционные псевдоклассы',title:'Выбери последние окна этажей',prompt:'Выбери последнее окно в каждом этаже всех зданий.',hint:':last-of-type выбирает последний элемент своего HTML-типа среди соседей.',reference:[pseudoClassReference],solution:'.window:last-of-type {\n  \n}',check:{mode:'selector',selector:'.window:last-of-type',mustContain:['.window',':last-of-type']}},
       {section:'Позиционные псевдоклассы',title:'Отсчитай окна справа',prompt:'Выбери второе окно с правого края каждого этажа.',hint:':nth-last-of-type(2) считает элементы одного HTML-типа с конца. Другие типы элементов в этой нумерации не участвуют.',reference:[pseudoClassReference],solution:'.window:nth-last-of-type(2) {\n  \n}',check:{mode:'selector',selector:'.window:nth-last-of-type(2)',mustContain:['.window',':nth-last-of-type(2)']}},
@@ -562,7 +556,7 @@
       {title:'Сделай окна полупрозрачными',prompt:'Установи opacity окон центральной башни на 0.55 — это 55% непрозрачности.',hint:'Выбери окна центрального здания и задай opacity. Значение 0 означает полную прозрачность, 1 — полную непрозрачность.',reference:[referenceLibrary.effects],solution:'.building-center .window {\n  opacity: 0.55;\n}',check:{selector:'.building-center .window',property:'opacity',expected:'0.55'}}]}
   };
   const selectorTasks=topics.selectors.tasks;
-  const pseudoClassTasks=selectorTasks.filter(task=>task.section==='Сочетания псевдоклассов'||task.section==='Позиционные псевдоклассы'||task.section==='Состояния формы и взаимодействия');
+  const pseudoClassTasks=selectorTasks.filter(task=>task.section==='Сочетания псевдоклассов'||task.section==='Позиционные псевдоклассы'||task.section==='Состояния городских объектов');
   const pseudoElementTasks=selectorTasks.filter(task=>task.section==='Псевдоэлементы'||task.section==='Сочетание псевдокласса и псевдоэлемента');
   topics.selectors.tasks=selectorTasks.filter(task=>!pseudoClassTasks.includes(task)&&!pseudoElementTasks.includes(task));
   delete topics.colors;delete topics.spacing;delete topics.effects;
@@ -631,18 +625,11 @@
     else if(event.data.reason==='interaction'){
       const selector=current().check.selector;
       const hint=selector.includes('::selection')?'Выдели фрагмент названия в городе, затем нажми «Проверить».':
-        selector.includes(':hover')?'Наведи указатель на подходящее окно в городе, затем нажми «Проверить».':
-        selector.includes(':focus-visible')?'Перейди клавишей Tab к кнопке CONNECT, затем нажми «Проверить».':
-        selector.includes(':focus-within')?'Установи фокус на поле или кнопку внутри формы, затем нажми «Проверить».':
-        selector.includes(':active')?'Нажми кнопку CONNECT, отпусти её и затем нажми «Проверить».':
-        'Установи фокус на поле EMAIL, затем нажми «Проверить».';
-      setStatus(hint,'bad');
-    }
-    else if(event.data.reason==='state'){
-      const selector=current().check.selector;
-      const hint=selector.includes(':checked')?'Поставь флажок ACCESS в панели города.':
-        selector.includes(':valid')?'Введи корректный адрес электронной почты, например operator@example.com.':
-        selector.includes(':invalid')?'Оставь поле EMAIL пустым или введи некорректный адрес.':'Проверь текущее состояние поля.';
+        selector.includes(':hover')?'Наведи указатель на нужное здание в городе, затем нажми «Проверить».':
+        selector.includes(':focus-visible')?'Перейди клавишей Tab к нужному зданию, затем нажми «Проверить».':
+        selector.includes(':focus-within')?'Установи фокус на нужное здание, затем нажми «Проверить».':
+        selector.includes(':active')?'Нажми нужное здание, отпусти его и затем нажми «Проверить».':
+        'Установи фокус на нужное здание, затем нажми «Проверить».';
       setStatus(hint,'bad');
     }
     else if(current().check?.mode==='selector'||event.data.reason==='selector')setStatus('Проверь запись селектора и то, какие элементы он выбирает.','bad');
