@@ -246,13 +246,13 @@
         const hasTransition = configured.transitionProperty.split(',').some(value => value.trim() === 'all' || value.trim() === 'transform')
           && configured.transitionDuration.split(',').some(value => parseFloat(value) > 0);
         gate.style.transition = 'none';
-        gate.style.animation = 'none';
         gate.classList.remove('is-open');
         const closed = getComputedStyle(gate).transform;
         const closedAnimation = getComputedStyle(gate).animationName;
         gate.classList.add('is-open');
         const open = getComputedStyle(gate).transform;
         const openAnimation = getComputedStyle(gate).animationName;
+        gate.style.animation = 'none';
         gate.classList.remove('is-open');
         void gate.offsetWidth;
         const reset = getComputedStyle(gate).transform;
