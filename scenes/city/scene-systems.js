@@ -40,6 +40,7 @@
 
   // Give existing editable buildings meaningful, inspectable data for the
   // selector exercise. The attributes are scene data, not checker shortcuts.
+  district.dataset.district = 'north';
   const buildings = Array.from(district.querySelectorAll('.building'));
   buildings.forEach((building, index) => {
     building.dataset.district = 'north';
@@ -79,22 +80,7 @@
     card.querySelector('.building-card-floors').textContent = '';
     buildings.concat(Array.from(south.querySelectorAll('.building'))).forEach(item => item.classList.remove('is-selected'));
   };
-  card.querySelector('.building-card-close').addEventListener('click', closeCard);
-  city.addEventListener('click', event => {
-    const target = event.target.closest('.building');
-    if (!target || target.closest('.gate-system')) return;
-    const allBuildings = Array.from(city.querySelectorAll('.district .building'));
-    allBuildings.forEach(item => item.classList.toggle('is-selected', item === target));
-    card.hidden = false;
-    card.dataset.activeBuilding = target.dataset.buildingName || '';
-    card.querySelector('.building-card-name').textContent = target.dataset.buildingName || 'Без названия';
-    card.querySelector('.building-card-type').textContent = 'Тип: ' + (target.dataset.buildingType || target.dataset.building || '—');
-    card.querySelector('.building-card-floors').textContent = 'Этажей: ' + (target.dataset.floors || target.querySelectorAll('.floor').length || '—');
-    event.stopPropagation();
-  });
-  city.addEventListener('click', event => {
-    if (event.target === city || event.target.classList.contains('city-reference')) closeCard();
-  });
+  // The card is intentionally passive: the player implements selection in the JS mission.
 
   window.addEventListener('message', event => {
     if (event.source !== window.parent || !event.data) return;
