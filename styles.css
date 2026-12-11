@@ -149,35 +149,52 @@
 .prompt-color-copy{font-size:9px;color:#91a1bb}
 
 
-/* Desktop learning desk: fixed viewport, full-size city, scrolling reference. */
+
+/* Desktop: balanced city + usable editor/reference columns. */
 @media (min-width: 851px) {
   html, body {
+    width: 100%;
     height: 100%;
     min-height: 0;
     overflow: hidden;
   }
+  .topbar {
+    height: 40px;
+    min-height: 40px;
+    padding: 0 18px;
+    justify-content: flex-start;
+  }
+  .brand { font-size: 12px; letter-spacing: 1.3px; }
   .app {
     width: 100%;
-    max-width: 1440px;
-    height: calc(100dvh - 64px);
+    max-width: 1600px;
+    height: calc(100dvh - 40px);
     min-height: 0;
     margin: 0 auto;
-    padding: 14px 28px 16px;
+    padding: 7px 16px 9px;
     display: flex;
     flex-direction: column;
+    gap: 0;
     overflow: hidden;
   }
   .topics {
     flex: 0 0 auto;
-    margin: 0 0 12px;
+    gap: 6px;
+    margin: 0 0 7px;
+    padding: 0 0 2px;
   }
+  .topic {
+    padding: 8px 11px;
+    gap: 7px;
+  }
+  .topic span { font-size: 11px; }
   .workspace {
     flex: 1 1 0;
     min-height: 0;
     display: grid;
-    grid-template-columns: minmax(0, 1.65fr) minmax(300px, .8fr);
+    grid-template-columns: minmax(0, 1.15fr) minmax(420px, 1fr);
     grid-template-rows: minmax(0, 1fr);
-    gap: 16px;
+    gap: 14px;
     align-items: stretch;
     overflow: hidden;
   }
@@ -190,9 +207,12 @@
     overflow: hidden;
   }
   .panel-heading {
-    flex: 0 0 72px;
-    height: 72px;
+    flex: 0 0 52px;
+    height: 52px;
+    min-height: 52px;
+    padding: 7px 14px;
   }
+  h1 { font-size: 19px; margin: 1px 0 0; }
   .city-frame {
     display: block;
     flex: 0 0 auto;
@@ -211,8 +231,9 @@
     position: static;
     min-width: 0;
     min-height: 0;
+    width: 100%;
     height: 100%;
-    padding: 16px;
+    padding: 13px 15px 10px;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -227,30 +248,58 @@
   .task-panel > .task-progress {
     flex: 0 0 auto;
   }
+  .task-panel > h2 {
+    font-size: 19px;
+    line-height: 1.2;
+    margin: 10px 0 6px;
+  }
+  #task-prompt { font-size: 12px; line-height: 1.5; }
   .task-panel > #css-input {
-    height: clamp(100px, 17vh, 170px);
-    min-height: 90px;
+    width: 100%;
+    height: clamp(105px, 17vh, 155px);
+    min-height: 95px;
     resize: vertical;
   }
+  .editor-actions { gap: 6px; margin-top: 8px; }
+  .editor-actions .button { padding: 8px 9px; font-size: 10px; }
+  .status { min-height: 26px; margin: 8px 0; }
   .reference {
     flex: 1 1 0;
     min-height: 0;
+    width: 100%;
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    padding: 9px 0 5px;
+  }
+  .reference[open] {
+    display: flex;
+    flex: 1 1 0;
+    min-height: 0;
   }
   .reference > summary {
     flex: 0 0 auto;
-    cursor: pointer;
+    width: 100%;
+    padding: 3px 0 7px;
   }
   .reference-content {
+    display: block;
     flex: 1 1 0;
     min-height: 0;
     height: 0;
+    width: 100%;
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
-    padding: 10px 8px 14px 0;
+    padding: 8px 10px 14px 0;
   }
+  .reference-item {
+    grid-template-columns: minmax(120px, .75fr) minmax(0, 1.5fr);
+  }
+  .reference-property > summary {
+    grid-template-columns: minmax(110px, .72fr) minmax(0, 1.6fr) 14px;
+  }
+  .help { flex: 0 0 auto; }
+  .task-progress { flex: 0 0 3px; margin-top: 6px; }
 }
