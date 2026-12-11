@@ -126,9 +126,14 @@
       first.classList.contains('is-selected');
     click(second);
     const onlyOne = second.classList.contains('is-selected') && !first.classList.contains('is-selected');
-    const secondOK = card.querySelector('.building-card-name').textContent === second.dataset.buildingName;
+    const secondOK = card.querySelector('.building-card-name').textContent === second.dataset.buildingName &&
+      card.querySelector('.building-card-type').textContent.includes(second.dataset.buildingType) &&
+      card.querySelector('.building-card-floors').textContent.includes(second.dataset.floors);
     click(city);
-    const closed = card.hidden && !city.querySelector('.is-selected');
+    const closed = card.hidden && !city.querySelector('.is-selected') &&
+      !card.querySelector('.building-card-name').textContent &&
+      !card.querySelector('.building-card-type').textContent &&
+      !card.querySelector('.building-card-floors').textContent;
     const delegated = registered.filter(item => item.type === 'click' && item.target === city).length === 1;
     run(source); resetCard(); click(first);
     const repeat = !card.hidden && registered.filter(item => item.type === 'click' && item.target === city).length === 1;
