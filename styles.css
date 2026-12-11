@@ -140,3 +140,10 @@
 .legend-group>summary{font-size:12px;padding:3px 0}
 .legend-group .class-list{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:520px){.legend-group .class-list{grid-template-columns:1fr}}
+
+/* Copyable color values in task instructions */
+.prompt-color{display:inline-flex;vertical-align:middle;align-items:center;gap:6px;margin:2px 3px;padding:3px 7px;background:#111a2d;border:1px solid #53627e;color:#eaf0fb;cursor:pointer;font:inherit}
+.prompt-color:hover,.prompt-color.copied{border-color:var(--teal);background:#172a35}
+.prompt-color-swatch{width:13px;height:13px;background:var(--swatch);border:1px solid #ffffff55;display:inline-block}
+.prompt-color code{font:600 11px var(--mono);color:#e9a6bd}
+.prompt-color-copy{font-size:9px;color:#91a1bb}
