@@ -149,72 +149,104 @@
 .prompt-color-copy{font-size:9px;color:#91a1bb}
 
 
-/* Desktop learning desk: keep the city in view while the CSS reference scrolls. */
+/* Desktop learning desk: fixed city + independently scrollable CSS reference. */
 @media (min-width: 851px) {
-  html, body { height: 100%; min-height: 100%; overflow: hidden; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
   .app {
     height: calc(100dvh - 64px);
+    max-height: calc(100dvh - 64px);
     min-height: 0;
-    padding-top: 12px;
-    padding-bottom: 12px;
+    padding: 12px 28px;
     display: flex;
     flex-direction: column;
     overflow: hidden;
   }
-  .topics { flex: 0 0 auto; margin-bottom: 10px; }
+  .topics {
+    flex: 0 0 auto;
+    margin: 0 0 12px;
+  }
   .workspace {
-    flex: 1 1 auto;
+    flex: 1 1 0;
+    height: 0;
     min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(300px, .8fr);
+    grid-template-rows: minmax(0, 1fr);
     align-items: stretch;
     overflow: hidden;
   }
   .scene-panel {
-    position: sticky;
-    top: 0;
     height: 100%;
     min-height: 0;
     display: flex;
     flex-direction: column;
     overflow: hidden;
   }
-  .panel-heading { flex: 0 0 62px; height: 62px; }
+  .panel-heading {
+    flex: 0 0 62px;
+    height: 62px;
+  }
   .city-frame {
     flex: 1 1 0;
-    min-height: 180px;
+    width: 100%;
     height: 0;
+    min-height: 180px;
     aspect-ratio: auto;
   }
   .class-map {
-    flex: 0 1 34%;
-    min-height: 120px;
+    flex: 0 1 30%;
+    min-height: 100px;
     overflow-y: auto;
     overscroll-behavior: contain;
-    scrollbar-width: thin;
   }
   .task-panel {
-    position: static;
     height: 100%;
     min-height: 0;
     display: flex;
     flex-direction: column;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
+    overflow: hidden;
+    position: static;
+  }
+  .task-panel > .task-top,
+  .task-panel > h2,
+  .task-panel > #task-prompt,
+  .task-panel > #css-input,
+  .task-panel > .editor-actions,
+  .task-panel > #status {
+    flex: 0 0 auto;
+  }
+  .task-panel > #css-input {
+    height: clamp(110px, 20vh, 190px);
+    min-height: 90px;
+    resize: vertical;
   }
   .reference {
-    flex: 1 1 auto;
-    min-height: 170px;
-    overflow: hidden;
+    flex: 1 1 0;
+    height: 0;
+    min-height: 0;
     display: flex;
     flex-direction: column;
+    overflow: hidden;
   }
-  .reference > summary { flex: 0 0 auto; }
+  .reference > summary {
+    flex: 0 0 auto;
+  }
   .reference-content {
-    flex: 1 1 auto;
+    flex: 1 1 0;
+    height: 0;
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
-    padding-right: 7px;
+    padding: 10px 7px 12px 0;
+  }
+  .task-panel > .help,
+  .task-panel > .task-progress {
+    flex: 0 0 auto;
   }
 }
