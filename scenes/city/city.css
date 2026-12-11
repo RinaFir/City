@@ -163,3 +163,35 @@ body{overflow:hidden}
 .building-right{background:linear-gradient(90deg,rgba(19,35,53,.96),rgba(57,75,94,.94) 25%,rgba(34,52,72,.96) 74%,rgba(14,27,43,.97))}
 .building-left{background:linear-gradient(90deg,rgba(17,31,48,.96),rgba(65,81,100,.94) 25%,rgba(39,55,74,.96) 72%,rgba(15,28,44,.97))}
 @media(max-width:600px){.building-sign{height:20px;padding:0 2px}.building-sign b{font-size:5px}.building-floors{inset:10% 8% 7%;padding:3px 2px;gap:3px}.floor{gap:2px;padding:1px}.building-base{height:18px;padding:0 3px;font-size:5px}.entrance{width:10px;height:15px}}
+
+
+/* Interactive city systems: small scene additions, preserving the approved skyline composition. */
+.gate-system{position:absolute;z-index:8;left:43%;top:83%;width:18%;height:13%;pointer-events:none}
+.road-segment{position:absolute;top:48%;height:24%;background:rgba(13,23,36,.12);pointer-events:none}
+.road-segment-one{left:0;width:38%}
+.road-segment-two{left:39%;width:29%}
+.road-segment-cross{left:70%;width:30%}
+.gate-arm{position:absolute;left:18%;top:42%;width:38%;height:4px;transform-origin:5px 50%;transform:rotate(0deg);background:#d7dce0;border:1px solid #293849;border-radius:2px;box-shadow:0 1px 3px #07111e;transition:transform .65s cubic-bezier(.2,.7,.2,1)}
+.gate-arm:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#d7dce0 0 9px,#bb4c55 9px 18px)}
+.gate-arm.is-open{transform:rotate(-68deg)}
+.gate-control{position:absolute;left:13%;top:34%;width:14px;height:28px;border:1px solid #52677b;border-radius:3px;background:#1a2c40;display:flex;flex-direction:column;align-items:center;justify-content:space-around;pointer-events:auto}
+.signal-lamp{width:5px;height:5px;border-radius:50%;background:#7d303a}
+.signal-is-go .signal-stop{background:#542b35}
+.signal-is-go .signal-go{background:#75c5a5;box-shadow:0 0 5px #75c5a5}
+.signal-switch{position:absolute;left:-18px;top:30px;width:62px;padding:2px 3px;border:1px solid #52677b;background:#15263a;color:#d9e2e8;font:6px/1.2 monospace;pointer-events:auto;white-space:nowrap}
+.district-south{position:absolute;z-index:4;left:5%;bottom:13%;width:20%;height:17%;display:flex;align-items:flex-end;justify-content:space-between;gap:3%;pointer-events:none}
+.service-house{position:relative;display:block;flex:1;height:75%;min-width:0;background:linear-gradient(90deg,#192c40,#536477 48%,#1a2c40);border:1px solid rgba(176,193,205,.7);clip-path:polygon(0 16%,50% 0,100% 16%,100% 100%,0 100%);box-shadow:inset 0 0 8px #081321}
+.service-house:nth-child(2){height:100%}
+.service-house:nth-child(3){height:62%}
+.service-roof{position:absolute;left:0;right:0;top:0;height:18%;background:#718397;opacity:.8}
+.service-body{position:absolute;left:16%;right:16%;top:28%;bottom:12%;background:repeating-linear-gradient(90deg,#263f56 0 5px,#9aabb7 5px 7px,#263f56 7px 12px);opacity:.85}
+.service-house.is-selected,.building.is-selected{outline:2px solid #60a4a1;outline-offset:2px}
+.building-system-card{position:absolute;z-index:12;right:2%;top:3%;width:min(32%,190px);padding:10px 24px 10px 10px;background:rgba(11,21,35,.96);border:1px solid #71879a;color:#dce5eb;font:10px/1.5 monospace;box-shadow:0 5px 18px #07111e88}
+.building-system-card[hidden]{display:none}
+.building-system-card span{display:block;color:#aebdca}
+.building-card-close{position:absolute;right:4px;top:2px;border:0;background:transparent;color:#dce5eb;font-size:16px}
+@media(max-width:600px){
+ .gate-system{left:40%;top:83%;width:23%;height:13%}
+ .district-south{left:3%;bottom:12%;width:24%;height:15%}
+ .building-system-card{width:42%;font-size:9px}
+}
