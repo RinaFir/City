@@ -612,7 +612,7 @@
     hint:'Используй квартал как область поиска, :has() для наличия двора и :not() для исключения угловых. :is() и :where() помогут сгруппировать признаки.',
     reference:[pseudoClassReference],
     solution:':where(.district[data-district="north"]) .building:is([data-has-yard="true"]):not([data-position="corner"]):has(.building-sign) {\n  outline: 2px solid #60a4a1;\n}',
-    check:{mode:'selectorSet',expectedSelector:'.district[data-district="north"] .building[data-has-yard="true"]:not([data-position="corner"])'}
+    check:{mode:'selectorSet',expectedSelector:'.district[data-district="north"] .building[data-has-yard="true"]:not([data-position="corner"])',requiredPseudoFunctions:[':is(', ':where(', ':has(', ':not(']}
   });
   let topic='selectors',index=0,pending=null,request=0,done=false;
   const apply=()=>frame.contentWindow?.postMessage({type:'NOCTURNE_APPLY_CSS',css:input.value},'*');
