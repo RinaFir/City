@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0e1122">
   <title>NOCTURNE CSS City</title>
-  <link rel="stylesheet" href="./styles.css?v=scene-systems-20261212-1">
+  <link rel="stylesheet" href="./styles.css?v=city-js-20261212-1">
 </head>
 <body>
   <header class="topbar">
@@ -22,12 +22,13 @@
       <button class="topic" data-topic="colors"><b>06</b><span>Цвет и фон</span></button>
       <button class="topic" data-topic="spacing"><b>07</b><span>Отступы и промежутки</span></button>
       <button class="topic" data-topic="effects"><b>08</b><span>Эффекты</span></button>
+      <button class="topic" data-topic="javascript"><b>09</b><span>JavaScript</span></button>
       
     </nav>
     <section class="workspace">
       <section class="scene-panel">
         <div class="panel-heading"><div><span class="kicker" id="topic-kicker">ТЕМА 01</span><h1 id="topic-title">Селекторы</h1></div></div>
-        <iframe class="city-frame" src="./scenes/city/index.html?v=scene-systems-20261212-1" title="Городская сцена"></iframe>
+        <iframe class="city-frame" sandbox="allow-scripts" src="./scenes/city/index.html?v=city-js-20261212-1" title="Городская сцена"></iframe>
         <section class="class-map" aria-labelledby="city-legend-title">
           <div class="class-map-head">
             <strong id="city-legend-title">Карта города</strong>
@@ -43,8 +44,10 @@
         <p id="task-prompt">Выбери класс здания в списке и измени его стиль.</p>
         
         
+        <div class="editor-mode" role="group" aria-label="Режим редактора"><button type="button" class="active" data-editor-mode="css">CSS</button><button type="button" data-editor-mode="js">JavaScript</button></div>
         <textarea id="css-input" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder=".building-left {&#10;  &#10;}"></textarea>
         <div class="editor-actions">
+          <button id="run-js" class="button secondary" hidden>Запустить</button>
           <button id="reset" class="button secondary">Сбросить</button>
           <button id="previous" class="button secondary" disabled>Назад</button>
           <button id="skip" class="button secondary">Следующее</button>
@@ -58,6 +61,6 @@
       </aside>
     </section>
   </main>
-  <script src="./city-editor.js?v=scene-missions-20261212-1"></script>
+  <script src="./city-editor.js?v=city-js-20261212-1"></script>
 </body>
 </html>
