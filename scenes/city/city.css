@@ -132,3 +132,33 @@ body{overflow:hidden}
 
 /* Keyboard access belongs to the city buildings themselves. */
 .building:focus-visible{outline:2px solid #60a4a1;outline-offset:3px}
+
+
+/* Editable building surfaces: keep the approved photo composition, restore live DOM facade layers. */
+.building{
+  background:linear-gradient(90deg,rgba(17,29,44,.94) 0%,rgba(54,70,89,.91) 22%,rgba(39,55,74,.93) 72%,rgba(15,27,42,.96) 100%);
+  border:1px solid rgba(164,184,199,.58);border-bottom:0;
+  box-shadow:inset 8px 0 16px rgba(5,13,24,.34),inset -7px 0 13px rgba(5,13,24,.38),0 4px 12px rgba(5,12,22,.22);
+  isolation:isolate;
+}
+.building:before{display:block;position:absolute;inset:0;content:"";pointer-events:none;z-index:0;background:linear-gradient(90deg,rgba(7,17,29,.28),transparent 24%,rgba(190,205,214,.08) 48%,transparent 72%,rgba(7,17,29,.3))}
+.building:after{display:block;z-index:2;opacity:.9}
+.building-floors{z-index:1;inset:10% 9% 7%;padding:5px 4px;gap:4px}
+.floor{position:relative;z-index:1;min-height:0;flex:1;background:linear-gradient(90deg,rgba(7,17,28,.26),rgba(174,190,201,.09),rgba(7,17,28,.25));border-bottom:1px solid rgba(194,207,215,.22);gap:clamp(2px,.55vw,6px);padding:2px 3px}
+.window{position:relative;z-index:1;min-width:2px;min-height:3px;background:linear-gradient(145deg,#263d55,#101f31);border:1px solid rgba(163,184,201,.68);box-shadow:inset 0 0 5px rgba(4,11,20,.62)}
+.window.lit{background:linear-gradient(145deg,#e0d8c6,#b7b7ad 70%,#667887);border-color:#c8c3b2;box-shadow:inset 0 0 4px rgba(255,255,255,.28)}
+.window.pink{background:linear-gradient(145deg,#c59ba5,#795f75);border-color:#c39ba9}
+.window.teal{background:linear-gradient(145deg,#a9c5c2,#557b80);border-color:#91b2b1}
+.window:hover{background:#e8dfcb;border-color:#f0e5cc;transform:scale(1.08);z-index:4}
+.roof{display:block;z-index:3;height:8px;top:-8px;background:linear-gradient(180deg,#8292a2,#45576b);border:1px solid rgba(190,204,215,.72)}
+.roof-crown{height:17px;top:-17px;background:#465a70}.roof-flat{height:8px;top:-8px}
+.roof-antenna:before,.roof-antenna span,.roof-crown span,.roof-flat span{display:block}
+.building-sign{display:flex;position:relative;z-index:3;flex:none;height:22px;opacity:1;padding:0 4px;background:rgba(13,25,40,.94);border-bottom:1px solid rgba(164,184,199,.52);color:#b8c8d6;font:6px monospace;letter-spacing:.35px}
+.building-sign>*{opacity:1}.building-sign b{font-size:6px;color:#e0e5e8;max-width:65%;white-space:nowrap;overflow:hidden}
+.selector-label{color:#b9d1d1;font-size:5px}
+.building-base{display:flex;position:relative;z-index:3;flex:none;height:22px;background:rgba(12,24,39,.97);border-top:1px solid rgba(164,184,199,.56);color:#b8c8d6;font:6px monospace;letter-spacing:.3px}
+.entrance{display:block;width:13px;height:18px;flex:none;border:1px solid #a0b1bd;background:linear-gradient(90deg,#17283c,#65798b)}
+.building-center{background:linear-gradient(90deg,rgba(23,39,58,.96),rgba(75,91,111,.95) 24%,rgba(39,56,77,.96) 75%,rgba(17,31,48,.97))}
+.building-right{background:linear-gradient(90deg,rgba(19,35,53,.96),rgba(57,75,94,.94) 25%,rgba(34,52,72,.96) 74%,rgba(14,27,43,.97))}
+.building-left{background:linear-gradient(90deg,rgba(17,31,48,.96),rgba(65,81,100,.94) 25%,rgba(39,55,74,.96) 72%,rgba(15,28,44,.97))}
+@media(max-width:600px){.building-sign{height:20px;padding:0 2px}.building-sign b{font-size:5px}.building-floors{inset:10% 8% 7%;padding:3px 2px;gap:3px}.floor{gap:2px;padding:1px}.building-base{height:18px;padding:0 3px;font-size:5px}.entrance{width:10px;height:15px}}
