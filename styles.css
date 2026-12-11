@@ -130,3 +130,13 @@
   .app { padding-left: 7px; padding-right: 7px; }
   .editor-actions .button { font-size: 9px; }
 }
+
+/* Searchable, task-oriented city map */
+.legend-search{display:block;width:100%;margin:0 0 12px;padding:10px 12px;background:#0c1425;border:1px solid #35415c;color:#e5edf8;font:11px var(--sans);outline:none}
+.legend-search:focus{border-color:var(--teal)}
+.legend-search::placeholder{color:#71809d}
+.legend-group[hidden],.class-chip[hidden],.legend-empty[hidden]{display:none}
+.legend-empty{padding:12px 0;color:#9aa8c2;font-size:11px;line-height:1.5}
+.legend-group>summary{font-size:12px;padding:3px 0}
+.legend-group .class-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:520px){.legend-group .class-list{grid-template-columns:1fr}}
