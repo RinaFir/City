@@ -147,3 +147,74 @@
 .prompt-color-swatch{width:13px;height:13px;background:var(--swatch);border:1px solid #ffffff55;display:inline-block}
 .prompt-color code{font:600 11px var(--mono);color:#e9a6bd}
 .prompt-color-copy{font-size:9px;color:#91a1bb}
+
+
+/* Desktop learning desk: keep the city in view while the CSS reference scrolls. */
+@media (min-width: 851px) {
+  html, body { height: 100%; min-height: 100%; overflow: hidden; }
+  .app {
+    height: calc(100dvh - 64px);
+    min-height: 0;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .topics { flex: 0 0 auto; margin-bottom: 10px; }
+  .workspace {
+    flex: 1 1 auto;
+    min-height: 0;
+    align-items: stretch;
+    overflow: hidden;
+  }
+  .scene-panel {
+    position: sticky;
+    top: 0;
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .panel-heading { flex: 0 0 62px; height: 62px; }
+  .city-frame {
+    flex: 1 1 0;
+    min-height: 180px;
+    height: 0;
+    aspect-ratio: auto;
+  }
+  .class-map {
+    flex: 0 1 34%;
+    min-height: 120px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  .task-panel {
+    position: static;
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  .reference {
+    flex: 1 1 auto;
+    min-height: 170px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .reference > summary { flex: 0 0 auto; }
+  .reference-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding-right: 7px;
+  }
+}
