@@ -635,6 +635,7 @@
     if(event.data.type!=='NOCTURNE_TASK_RESULT'||event.data.id!==pending)return;
     pending=null;
     if(event.data.passed){done=true;$('check').disabled=true;setStatus('Верно. Задание выполнено.','good');}
+    else if(event.data.reason==='target')setStatus(current().check?.selector?.includes('.building-floors')?'Выбран не контейнер этажей. Используй .building-floors: он содержит этажи; .floor выбирает отдельный этаж.':'Выбран не тот тип элемента. Сверь селектор с объектом из условия.','bad');
     else if(event.data.reason==='scope')setStatus('Правило затрагивает лишние элементы. Ограничь селектор объектами из условия.','bad');
     else if(event.data.reason==='interaction'){
       const selector=current().check.selector;
