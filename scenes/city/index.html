@@ -196,6 +196,67 @@
         return {found: true, passed: true, reason: ''};
       }
 
+      function checkSelectorSet(check) {
+        const expected = Array.from(document.querySelectorAll(check.expectedSelector));
+        if (!expected.length) return {found:false,passed:false,reason:'target'};
+        const actual = new Set();
+        collectStyleRules(playerStyle?.sheet?.cssRules || []).forEach(rule => {
+          if (!rule.style.length) return;
+          try { document.querySelectorAll(rule.selectorText).forEach(node => actual.add(node)); } catch (error) {}
+        });
+        return {found:true,passed:sameElements(actual, expected),reason:sameElements(actual, expected)?'':'scope'};
+      }
+
+      function checkPseudoContent(check) {
+        const expected = Array.from(document.querySelectorAll(check.expectedSelector));
+        if (!expected.length) return {found:false,passed:false,reason:'target'};
+        const actual = new Set();
+        let validContent = true;
+        collectStyleRules(playerStyle?.sheet?.cssRules || []).forEach(rule => {
+          const selector = rule.selectorText || '';
+          if (!selector.includes('::before') && !selector.includes('::after')) return;
+          const hostSelector = selector.replace(/::(before|after)/g, '').trim();
+          try {
+            document.querySelectorAll(hostSelector).forEach(node => {
+              const pseudo = selector.includes('::before') ? '::before' : '::after';
+              const content = getComputedStyle(node, pseudo).content;
+              if (content && content !== 'none' && content !== 'normal' && content !== '""') {
+                actual.add(node);
+                const expectedValue = node.getAttribute(check.directionAttribute);
+                if (!expectedValue || content.replace(/^["']|["']$/g, '') !== expectedValue) validContent = false;
+              }
+            });
+          } catch (error) {}
+        });
+        const passed = sameElements(actual, expected) && validContent;
+        return {found:true,passed,reason:passed?'':'scope'};
+      }
+
+      function checkGateBehavior() {
+        const gate = document.querySelector('.gate-arm');
+        if (!gate) return {found:false,passed:false,reason:'target'};
+        const originalTransition = gate.style.transition;
+        const originalAnimation = gate.style.animation;
+        gate.style.transition = 'none';
+        gate.style.animation = 'none';
+        gate.classList.remove('is-open');
+        const closed = getComputedStyle(gate).transform;
+        gate.classList.add('is-open');
+        const open = getComputedStyle(gate).transform;
+        const transition = getComputedStyle(gate);
+        const hasTransition = transition.transitionProperty.split(',').some(value => value.trim() === 'all' || value.trim() === 'transform')
+          && transition.transitionDuration.split(',').some(value => parseFloat(value) > 0);
+        const noInfiniteAnimation = transition.animationName === 'none';
+        gate.classList.remove('is-open');
+        void gate.offsetWidth;
+        const reset = getComputedStyle(gate).transform;
+        gate.style.transition = originalTransition;
+        gate.style.animation = originalAnimation;
+        gate.dataset.gateState = 'closed';
+        const passed = closed !== open && open !== 'none' && reset === closed && hasTransition && noInfiniteAnimation;
+        return {found:true,passed,reason:passed?'':'value'};
+      }
+
       window.addEventListener('message', event => {
         if (event.source !== window.parent || !event.data) return;
         const data = event.data;
@@ -221,7 +282,13 @@
 
         let result = {passed: false, found: false};
         try {
-          if (data.check.mode === 'selector') {
+          if (data.check.mode === 'selectorSet') {
+            result = checkSelectorSet(data.check);
+          } else if (data.check.mode === 'pseudoContent') {
+            result = checkPseudoContent(data.check);
+          } else if (data.check.mode === 'gateBehavior') {
+            result = checkGateBehavior();
+          } else if (data.check.mode === 'selector') {
             const pseudoPattern = /::(before|after|first-letter|first-line|selection|placeholder)\b/g;
             const pseudoOf = selector => Array.from(new Set(selector.match(pseudoPattern) || [])).join('');
             const hostOf = selector => selector.replace(pseudoPattern, '').trim();
