@@ -153,67 +153,71 @@
 
 
 
-/* Desktop vertical layout: give the CSS reference a real, scrollable grid track. */
-@media (min-width: 851px) {
-  html, body { height:100%; min-height:0; overflow:hidden; }
-  .topbar { display:none; }
-  .app {
-    width:100%; max-width:1440px; height:100dvh; min-height:0;
-    margin:0 auto; padding:7px 28px 10px;
-    display:flex; flex-direction:column; overflow:hidden;
-  }
-  .topics { flex:0 0 auto; gap:7px; margin:0 0 7px; padding:0 0 2px; }
-  .topic { padding:8px 13px; }
-  .workspace {
-    flex:1 1 0; min-height:0;
-    display:grid;
-    grid-template-columns:minmax(0,1.65fr) minmax(300px,.8fr);
-    grid-template-rows:minmax(0,1fr);
-    gap:16px; align-items:stretch; overflow:hidden;
-  }
-  .scene-panel {
-    min-width:0; min-height:0; height:100%;
-    display:flex; flex-direction:column; overflow:hidden;
-  }
-  .panel-heading { flex:0 0 48px; height:48px; min-height:48px; padding:5px 16px; }
-  h1 { font-size:19px; margin:1px 0 0; }
-  .city-frame { display:block; flex:0 0 auto; width:100%; height:auto; min-height:0; aspect-ratio:3/2; }
-  .class-map { flex:1 1 0; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
 
+/* Desktop CSS reference: reserve a substantial track and force its own vertical scroller. */
+@media (min-width: 851px) {
   .task-panel {
-    position:static; min-width:0; min-height:0; height:100%;
-    padding:12px 16px 9px;
-    display:grid;
-    grid-template-rows:auto auto auto minmax(90px,14vh) auto auto minmax(180px,1fr) auto auto 3px;
-    gap:0;
-    overflow:hidden;
+    display: grid;
+    grid-template-rows:
+      auto
+      auto
+      auto
+      minmax(90px, 14vh)
+      auto
+      auto
+      minmax(280px, 1fr)
+      auto
+      auto
+      3px;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
   }
-  .task-panel > .task-top,
-  .task-panel > h2,
-  .task-panel > #task-prompt,
-  .task-panel > #css-input,
-  .task-panel > .editor-actions,
-  .task-panel > #status,
-  .task-panel > .help,
-  .task-panel > .task-progress { min-height:0; }
-  .task-panel > h2 { margin:9px 0 6px; }
-  #task-prompt { line-height:1.45; }
-  .task-panel > #css-input { width:100%; height:100%; min-height:90px; resize:vertical; }
-  .editor-actions { margin-top:7px; }
-  .status { min-height:24px; margin:7px 0; }
-  .reference {
-    min-height:0; height:100%; width:100%;
-    display:grid; grid-template-rows:auto minmax(0,1fr);
-    overflow:hidden; padding:8px 0 4px;
+  .task-panel > .reference {
+    grid-row: 7;
+    align-self: stretch;
+    min-height: 280px;
+    height: auto;
+    max-height: 100%;
+    display: grid;
+    grid-template-rows: 34px minmax(0, 1fr);
+    overflow: hidden;
+    padding: 8px 0 4px;
   }
-  .reference[open] { display:grid; min-height:0; }
-  .reference > summary { min-height:0; padding:3px 0 7px; }
-  .reference-content {
-    display:block; width:100%; height:auto; min-height:0;
-    overflow-x:hidden; overflow-y:auto;
-    overscroll-behavior:contain; scrollbar-width:thin;
-    padding:8px 8px 14px 0;
+  .task-panel > .reference[open] {
+    display: grid;
+    min-height: 280px;
   }
-  .help { min-height:0; }
-  .task-progress { height:3px; margin-top:5px; }
+  .task-panel > .reference > summary {
+    min-height: 0;
+    height: 34px;
+    align-self: start;
+    padding: 3px 0 7px;
+  }
+  .task-panel > .reference > .reference-content {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    max-height: 100%;
+    overflow-x: hidden;
+    overflow-y: scroll !important;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+    scrollbar-width: auto;
+    padding: 8px 10px 14px 0;
+  }
+  .task-panel > .reference > .reference-content::-webkit-scrollbar {
+    width: 10px;
+  }
+  .task-panel > .reference > .reference-content::-webkit-scrollbar-track {
+    background: #101629;
+    border-left: 1px solid #2a3148;
+  }
+  .task-panel > .reference > .reference-content::-webkit-scrollbar-thumb {
+    background: #60718f;
+    border: 2px solid #101629;
+    border-radius: 8px;
+  }
 }
