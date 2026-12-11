@@ -43,8 +43,8 @@
   const buildings = Array.from(district.querySelectorAll('.building'));
   buildings.forEach((building, index) => {
     building.dataset.district = 'north';
-    building.dataset.hasYard = index !== 1 ? 'true' : 'false';
-    building.dataset.position = index === 0 || index === 2 ? 'corner' : 'inner';
+    building.dataset.hasYard = index !== 2 ? 'true' : 'false';
+    building.dataset.position = index === 0 ? 'corner' : 'inner';
     building.dataset.buildingName = building.querySelector('.building-sign b')?.textContent?.trim() || 'Building';
     building.dataset.buildingType = building.dataset.building || 'unknown';
     building.dataset.floors = String(building.querySelectorAll('.floor').length);
