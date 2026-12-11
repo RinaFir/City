@@ -35,7 +35,10 @@
   window.addEventListener('message', event => {
     if (event.source !== window.parent || !event.data) return;
     if (event.data.type === 'NOCTURNE_SET_GATE_STATE') setGate(event.data.open === true);
-    if (event.data.type === 'NOCTURNE_RESET_SCENE') setGate(false);
+    if (event.data.type === 'NOCTURNE_RESET_SCENE') {
+      setGate(false);
+      city.querySelectorAll('.is-dispatched').forEach(node => node.classList.remove('is-dispatched'));
+    }
   });
 
   // Give existing editable buildings meaningful, inspectable data for the
