@@ -1,0 +1,155 @@
+(() => {
+  const city = document.querySelector('.city');
+  let controller = null;
+  let source = '';
+  let registered = [];
+  let cleanups = [];
+
+  function stop() {
+    if (controller) controller.abort();
+    cleanups.forEach(fn => { try { fn(); } catch (_) {} });
+    cleanups = [];
+    controller = null;
+    registered = [];
+  }
+
+  function run(code) {
+    stop();
+    source = typeof code === 'string' ? code : '';
+    if (!source.trim()) return {ok:true};
+    controller = new AbortController();
+    const signal = controller.signal;
+    const nativeAdd = EventTarget.prototype.addEventListener;
+    const nativeClosest = Element.prototype.closest;
+    const nativeSetTimeout = window.setTimeout;
+    const nativeSetInterval = window.setInterval;
+    const nativeRAF = window.requestAnimationFrame;
+    const timeouts = new Set(), intervals = new Set(), frames = new Set();
+    window.__nocturneClosestCalls = 0;
+
+    EventTarget.prototype.addEventListener = function(type, listener, options) {
+      if (!signal.aborted) {
+        registered.push({target:this,type});
+        const normalized = typeof options === 'boolean' ? {capture:options,signal} : {...(options || {}),signal};
+        return nativeAdd.call(this,type,listener,normalized);
+      }
+      return nativeAdd.call(this,type,listener,options);
+    };
+    Element.prototype.closest = function(selector) {
+      window.__nocturneClosestCalls++;
+      return nativeClosest.call(this,selector);
+    };
+    window.setTimeout = function(fn, delay, ...args) {
+      const id = nativeSetTimeout(() => {timeouts.delete(id);fn(...args);}, delay);
+      timeouts.add(id); return id;
+    };
+    window.setInterval = function(fn, delay, ...args) {
+      const id = nativeSetInterval(fn,delay,...args); intervals.add(id); return id;
+    };
+    window.requestAnimationFrame = function(fn) {
+      const id = nativeRAF(time => {frames.delete(id);fn(time);}); frames.add(id); return id;
+    };
+    cleanups.push(() => {
+      EventTarget.prototype.addEventListener = nativeAdd;
+      Element.prototype.closest = nativeClosest;
+      window.setTimeout = nativeSetTimeout;
+      window.setInterval = nativeSetInterval;
+      window.requestAnimationFrame = nativeRAF;
+      timeouts.forEach(id => window.clearTimeout(id));
+      intervals.forEach(id => window.clearInterval(id));
+      frames.forEach(id => window.cancelAnimationFrame(id));
+    });
+    try {
+      new Function('city','signal', '"use strict";\n' + source)(city,signal);
+      return {ok:true};
+    } catch (error) {
+      stop();
+      window.parent.postMessage({type:'NOCTURNE_JS_ERROR',message:String(error.message || error)},'*');
+      return {ok:false,error};
+    }
+  }
+
+  function click(target) {
+    target.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}));
+  }
+  function cleanDispatcherTargets() {
+    city.querySelectorAll('.is-dispatched').forEach(node => node.classList.remove('is-dispatched'));
+  }
+  function checkDispatcher() {
+    const quarter = city.querySelector('.district-south');
+    const power = quarter?.querySelector('[data-emergency="true"][data-emergency-type="power"]');
+    const water = quarter?.querySelector('[data-emergency="true"][data-emergency-type="water"]');
+    const decor = quarter?.querySelector('[data-kind="decoration"]');
+    const outside = city.querySelector('.district:not(.district-south) .building');
+    if (!quarter || !power || !water || !decor || !outside || !source.trim()) return {found:false,passed:false,reason:'target'};
+    const first = run(source);
+    if (!first.ok) return {found:true,passed:false,reason:'script'};
+    cleanDispatcherTargets(); click(power);
+    const powerWorked = power.classList.contains('is-dispatched');
+    click(water); click(decor); click(outside);
+    const filtersWorked = !water.classList.contains('is-dispatched') && !decor.classList.contains('is-dispatched') && !outside.classList.contains('is-dispatched');
+    const oneDelegatedHandler = registered.filter(item => item.type === 'click' && item.target === quarter).length === 1;
+    const usedClosest = window.__nocturneClosestCalls > 0;
+    run(source);
+    cleanDispatcherTargets(); click(power);
+    const repeatWorked = power.classList.contains('is-dispatched') &&
+      registered.filter(item => item.type === 'click' && item.target === quarter).length === 1;
+    stop(); cleanDispatcherTargets(); click(power);
+    const cleanupWorked = !power.classList.contains('is-dispatched');
+    run(source);
+    const passed = powerWorked && filtersWorked && oneDelegatedHandler && usedClosest && repeatWorked && cleanupWorked;
+    return {found:true,passed,reason:passed?'':'behavior'};
+  }
+  function resetCard() {
+    const card = city.querySelector('.building-system-card');
+    if (card) {
+      card.hidden = true;
+      card.removeAttribute('data-active-building');
+      card.querySelector('.building-card-name').textContent = '';
+      card.querySelector('.building-card-type').textContent = '';
+      card.querySelector('.building-card-floors').textContent = '';
+    }
+    city.querySelectorAll('.is-selected').forEach(node => node.classList.remove('is-selected'));
+  }
+  function checkBuildingCard() {
+    const card = city.querySelector('.building-system-card');
+    const buildings = Array.from(city.querySelectorAll('.district .building'));
+    const first = buildings[0], second = buildings[1];
+    if (!card || !first || !second || !source.trim()) return {found:false,passed:false,reason:'target'};
+    const initial = run(source);
+    if (!initial.ok) return {found:true,passed:false,reason:'script'};
+    resetCard(); click(first);
+    const firstOK = !card.hidden &&
+      card.querySelector('.building-card-name').textContent === first.dataset.buildingName &&
+      card.querySelector('.building-card-type').textContent.includes(first.dataset.buildingType) &&
+      card.querySelector('.building-card-floors').textContent.includes(first.dataset.floors) &&
+      first.classList.contains('is-selected');
+    click(second);
+    const onlyOne = second.classList.contains('is-selected') && !first.classList.contains('is-selected');
+    const secondOK = card.querySelector('.building-card-name').textContent === second.dataset.buildingName;
+    click(city);
+    const closed = card.hidden && !city.querySelector('.is-selected');
+    const delegated = registered.filter(item => item.type === 'click' && item.target === city).length === 1;
+    run(source); resetCard(); click(first);
+    const repeat = !card.hidden && registered.filter(item => item.type === 'click' && item.target === city).length === 1;
+    stop(); resetCard(); click(first);
+    const cleanup = card.hidden && !first.classList.contains('is-selected');
+    run(source);
+    const passed = firstOK && onlyOne && secondOK && closed && delegated && repeat && cleanup;
+    return {found:true,passed,reason:passed?'':'behavior'};
+  }
+
+  window.__nocturneJS = {
+    run, stop,
+    check(kind) {
+      if (kind === 'dispatcher') return checkDispatcher();
+      if (kind === 'building-card') return checkBuildingCard();
+      return {found:false,passed:false,reason:'target'};
+    }
+  };
+  window.addEventListener('message', event => {
+    if (event.source !== window.parent || !event.data) return;
+    if (event.data.type === 'NOCTURNE_RUN_JS') run(event.data.code);
+    if (event.data.type === 'NOCTURNE_STOP_JS' || event.data.type === 'NOCTURNE_RESET_SCENE') stop();
+  });
+})();
