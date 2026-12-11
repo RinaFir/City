@@ -614,11 +614,50 @@
     solution:':where(.district[data-district="north"]) .building:is([data-has-yard="true"]):not([data-position="corner"]):has(.building-sign) {\n  outline: 2px solid #60a4a1;\n}',
     check:{mode:'selectorSet',expectedSelector:'.district[data-district="north"] .building[data-has-yard="true"]:not([data-position="corner"])',requiredPseudoFunctions:[':is(', ':where(', ':has(', ':not(']}
   });
-  let topic='selectors',index=0,pending=null,request=0,done=false;
-  const apply=()=>frame.contentWindow?.postMessage({type:'NOCTURNE_APPLY_CSS',css:input.value},'*');
-  const resetInteractions=()=>{frame.contentWindow?.postMessage({type:'NOCTURNE_RESET_INTERACTIONS'},'*');frame.contentWindow?.postMessage({type:'NOCTURNE_RESET_SCENE'},'*');};
+  const javascriptReference={title:'JavaScript в городской сцене',items:[
+    ['Объекты DOM','document.querySelector() находит один элемент, querySelectorAll() — набор элементов.'],
+    ['События','addEventListener() назначает обработчик. Делегирование: один обработчик на контейнере проверяет фактическую цель события.'],
+    ['closest()','Ищет ближайший элемент, который соответствует селектору, начиная с самого элемента и поднимаясь к родителям.'],
+    ['data-*','dataset читает пользовательские data-атрибуты: data-emergency становится dataset.emergency.'],
+    ['classList','add() добавляет класс состояния, remove() снимает, toggle() переключает.'],
+    ['Очистка','При сбросе движок отменяет обработчики, таймеры и requestAnimationFrame, созданные пользовательским кодом.']
+  ]};
+  topics.javascript={title:'JavaScript · городские системы',tasks:[
+    {mode:'js',section:'Фильтрация и делегирование',title:'Один диспетчер на квартал',prompt:'В южном квартале много объектов. Сделай один делегированный обработчик на контейнере .district-south. Реагировать должен только аварийный объект типа power. При реакции добавь ему класс is-dispatched. Водяная авария, декор и объекты другого квартала должны игнорироваться.',hint:'Повесь один click-обработчик на .district-south. Внутри используй event.target.closest() и проверь data-emergency, data-emergency-type и принадлежность кварталу.',reference:[javascriptReference],solution:`const quarter = city.querySelector('.district-south');
+quarter.addEventListener('click', event => {
+  const target = event.target.closest('[data-emergency="true"][data-emergency-type="power"]');
+  if (!target || !quarter.contains(target)) return;
+  target.classList.add('is-dispatched');
+});`,check:{mode:'jsBehavior',kind:'dispatcher'}},
+    {mode:'js',section:'Выбор и системная панель',title:'Карточка здания',prompt:'По клику на здание открой системную карточку с его именем, типом и этажностью. При выборе другого здания предыдущее перестаёт быть активным. Клик по пустому месту закрывает карточку и очищает её.',hint:'Используй делегированный click на city, найди здание через closest(".building"), прочитай dataset и обнови .building-system-card. Для пустого места очисти панель и все состояния выбора.',reference:[javascriptReference],solution:`const card = city.querySelector('.building-system-card');
+const closeCard = () => {
+  card.hidden = true;
+  card.querySelector('.building-card-name').textContent = '';
+  card.querySelector('.building-card-type').textContent = '';
+  card.querySelector('.building-card-floors').textContent = '';
+  city.querySelectorAll('.district .building').forEach(item => item.classList.remove('is-selected'));
+};
+city.addEventListener('click', event => {
+  const building = event.target.closest('.building');
+  if (building && city.contains(building)) {
+    city.querySelectorAll('.district .building').forEach(item => item.classList.toggle('is-selected', item === building));
+    card.hidden = false;
+    card.querySelector('.building-card-name').textContent = building.dataset.buildingName;
+    card.querySelector('.building-card-type').textContent = 'Тип: ' + building.dataset.buildingType;
+    card.querySelector('.building-card-floors').textContent = 'Этажей: ' + building.dataset.floors;
+    return;
+  }
+  if (!event.target.closest('.building-system-card')) closeCard();
+});`,check:{mode:'jsBehavior',kind:'building-card'}}
+  ]};
+  let editorMode='css',topic='selectors',index=0,pending=null,request=0,done=false;
+  const apply=()=>{if(editorMode==='js')frame.contentWindow?.postMessage({type:'NOCTURNE_RUN_JS',code:input.value},'*');else frame.contentWindow?.postMessage({type:'NOCTURNE_APPLY_CSS',css:input.value},'*');};
+  const resetInteractions=()=>{frame.contentWindow?.postMessage({type:'NOCTURNE_RESET_INTERACTIONS'},'*');frame.contentWindow?.postMessage({type:'NOCTURNE_STOP_JS'},'*');frame.contentWindow?.postMessage({type:'NOCTURNE_RESET_SCENE'},'*');};
   const setStatus=(s,kind='')=>{status.textContent=s;status.className='status'+(kind?' '+kind:'');};
   const current=()=>topics[topic].tasks[index];
+  function setEditorMode(mode){editorMode=mode;document.querySelectorAll('[data-editor-mode]').forEach(button=>button.classList.toggle('active',button.dataset.editorMode===mode));$('run-js').hidden=mode!=='js';input.placeholder=mode==='js'?'// Код JavaScript для городской сцены':' .building-left {\\n  \\n}';}
+  document.querySelectorAll('[data-editor-mode]').forEach(button=>button.addEventListener('click',()=>{setEditorMode(button.dataset.editorMode);apply();}));
+  $('run-js').addEventListener('click',()=>{apply();setStatus('JavaScript запущен в городской сцене.');});
   $('city-legend').innerHTML=renderCityLegend();
   const legendSearch=$('legend-search');
   legendSearch.addEventListener('input',()=>{
@@ -668,6 +707,7 @@
     $('topic-kicker').textContent='ТЕМА '+String(Object.keys(topics).indexOf(topic)+1).padStart(2,'0')+(task.section?' · '+task.section.toUpperCase():'');
     $('topic-title').textContent=data.title;
     $('task-title').textContent=task.title;
+    setEditorMode(task.mode||'css');
     $('task-prompt').innerHTML=renderPrompt(task.prompt);
     $('hint').textContent=task.hint;
     const reference=$('reference-content');reference.innerHTML=renderReference(task.reference||[]);
@@ -684,7 +724,7 @@
   }
   document.querySelectorAll('.topic').forEach(b=>b.addEventListener('click',()=>{topic=b.dataset.topic;index=0;render();}));
 
-  input.addEventListener('input',()=>{apply();if(done){done=false;$('check').disabled=false;}});
+  input.addEventListener('input',()=>{if(editorMode==='css')apply();if(done){done=false;$('check').disabled=false;}});
   frame.addEventListener('load',()=>{resetInteractions();apply();});
   $('reset').addEventListener('click',()=>{pending=null;done=false;input.value='';$('check').disabled=false;apply();setStatus('Код очищен.');});
   $('insert').addEventListener('click',()=>{input.value=current().solution;apply();setStatus('Решение вставлено в редактор.');});
@@ -692,6 +732,7 @@
   $('skip').addEventListener('click',()=>{if(index<topics[topic].tasks.length-1){index++;render();}});
   $('check').addEventListener('click',()=>{
     if(pending||done)return;
+    if(current().mode && editorMode!==current().mode){setStatus('Для этого задания переключи редактор в режим JavaScript.','bad');return;}
     if(!input.value.trim()){setStatus('Сначала напиши CSS.','bad');return;}
     const id=String(++request);pending=id;setStatus('Проверка…');
     frame.contentWindow.postMessage({type:'NOCTURNE_CHECK_TASK',id,check:current().check?.mode?current().check:{checks:current().checks||[current().check]}},'*');
@@ -710,6 +751,7 @@
       setStatus('Выбрано конкретное окно. Селектор добавлен в редактор.');
       return;
     }
+    if(event.data.type==='NOCTURNE_JS_ERROR'){setStatus('Ошибка JavaScript: '+event.data.message,'bad');return;}
     if(event.data.type!=='NOCTURNE_TASK_RESULT'||event.data.id!==pending)return;
     pending=null;
     if(event.data.passed){done=true;$('check').disabled=true;setStatus('Верно. Задание выполнено.','good');}
@@ -726,6 +768,8 @@
       setStatus(hint,'bad');
     }
     else if(current().check?.mode==='selector'||event.data.reason==='selector')setStatus('Проверь запись селектора и то, какие элементы он выбирает.','bad');
+    else if(event.data.reason==='behavior')setStatus('Поведение не совпало с условием. Проверь фильтрацию, выбор объекта и сброс.','bad');
+    else if(event.data.reason==='script')setStatus('В пользовательском JavaScript произошла ошибка. Исправь её и запусти код снова.','bad');
     else if(!event.data.found)setStatus('Целевые элементы не найдены. Проверь селектор.','bad');
     else setStatus('Элементы выбраны верно, но значение свойства не совпадает с условием.','bad');
   });
