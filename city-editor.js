@@ -620,7 +620,19 @@
     window.setTimeout(()=>{if(pending===id){pending=null;setStatus('Город не ответил. Повтори проверку.','bad');}},1800);
   });
   window.addEventListener('message',event=>{
-    if(event.source!==frame.contentWindow||!event.data||event.data.type!=='NOCTURNE_TASK_RESULT'||event.data.id!==pending)return;
+    if(event.source!==frame.contentWindow||!event.data)return;
+    if(event.data.type==='NOCTURNE_WINDOW_PICK' && typeof event.data.selector==='string'){
+      const rule=event.data.selector+' {\\n  \\n}';
+      const prefix=input.value.trim() ? input.value.trimEnd()+'\\n\\n' : '';
+      input.value=prefix+rule;
+      const cursor=prefix.length+event.data.selector.length+5;
+      input.focus();
+      input.setSelectionRange(cursor,cursor);
+      apply();
+      setStatus('Выбрано конкретное окно. Селектор добавлен в редактор.');
+      return;
+    }
+    if(event.data.type!=='NOCTURNE_TASK_RESULT'||event.data.id!==pending)return;
     pending=null;
     if(event.data.passed){done=true;$('check').disabled=true;setStatus('Верно. Задание выполнено.','good');}
     else if(event.data.reason==='scope')setStatus('Правило затрагивает лишние элементы. Ограничь селектор объектами из условия.','bad');
