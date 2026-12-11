@@ -149,77 +149,61 @@
 .prompt-color-copy{font-size:9px;color:#91a1bb}
 
 
-/* Desktop learning desk: fixed city + independently scrollable CSS reference. */
+/* Desktop: preserve the full-size city; scroll the open reference inside the right panel. */
 @media (min-width: 851px) {
-  html, body {
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-    overflow: hidden;
-  }
+  html, body { min-height: 100%; }
+  body { overflow-x: hidden; overflow-y: auto; }
   .app {
-    height: calc(100dvh - 64px);
-    max-height: calc(100dvh - 64px);
-    min-height: 0;
-    padding: 12px 28px;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
+    max-width: 1440px;
+    height: auto;
+    max-height: none;
+    min-height: calc(100dvh - 64px);
+    padding: 22px 28px 40px;
+    display: block;
+    overflow: visible;
   }
-  .topics {
-    flex: 0 0 auto;
-    margin: 0 0 12px;
-  }
+  .topics { margin-bottom: 16px; }
   .workspace {
-    flex: 1 1 0;
-    height: 0;
-    min-height: 0;
     display: grid;
     grid-template-columns: minmax(0, 1.65fr) minmax(300px, .8fr);
-    grid-template-rows: minmax(0, 1fr);
-    align-items: stretch;
-    overflow: hidden;
+    grid-template-rows: auto;
+    align-items: start;
+    overflow: visible;
+    height: auto;
   }
   .scene-panel {
-    height: 100%;
+    display: block;
+    height: auto;
     min-height: 0;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
+    overflow: visible;
   }
-  .panel-heading {
-    flex: 0 0 62px;
-    height: 62px;
-  }
+  .panel-heading { height: 72px; flex: none; }
   .city-frame {
-    flex: 1 1 0;
+    display: block;
     width: 100%;
-    height: 0;
-    min-height: 180px;
-    aspect-ratio: auto;
-  }
-  .class-map {
-    flex: 0 1 30%;
-    min-height: 100px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-  .task-panel {
-    height: 100%;
+    height: auto;
     min-height: 0;
+    aspect-ratio: 3 / 2;
+    flex: none;
+  }
+  .class-map { overflow: visible; }
+  .task-panel {
+    position: sticky;
+    top: 12px;
+    height: calc(100dvh - 88px);
+    min-height: 420px;
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    position: static;
   }
   .task-panel > .task-top,
   .task-panel > h2,
   .task-panel > #task-prompt,
   .task-panel > #css-input,
   .task-panel > .editor-actions,
-  .task-panel > #status {
-    flex: 0 0 auto;
-  }
+  .task-panel > #status,
+  .task-panel > .help,
+  .task-panel > .task-progress { flex: 0 0 auto; }
   .task-panel > #css-input {
     height: clamp(110px, 20vh, 190px);
     min-height: 90px;
@@ -227,26 +211,20 @@
   }
   .reference {
     flex: 1 1 0;
-    height: 0;
     min-height: 0;
     display: flex;
     flex-direction: column;
     overflow: hidden;
   }
-  .reference > summary {
-    flex: 0 0 auto;
-  }
+  .reference > summary { flex: 0 0 auto; }
   .reference-content {
     flex: 1 1 0;
-    height: 0;
     min-height: 0;
+    height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
     padding: 10px 7px 12px 0;
   }
-  .task-panel > .help,
-  .task-panel > .task-progress {
-    flex: 0 0 auto;
-  }
+  .reference[open] { min-height: 140px; }
 }
