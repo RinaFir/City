@@ -259,7 +259,7 @@
     min-height: 150px;
     height: auto;
     max-height: none;
-    overflow-x: hidden;
+    overflow-x: clip;
     overflow-y: visible;
     padding: 8px 0 4px;
   }
@@ -282,7 +282,7 @@
     max-height: none;
     width: 100%;
     overflow-x: hidden;
-    overflow-y: auto !important;
+    overflow-y: auto;
     overscroll-behavior-y: contain;
     scrollbar-gutter: stable;
     scrollbar-width: auto;
