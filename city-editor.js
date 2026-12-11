@@ -622,8 +622,8 @@
   window.addEventListener('message',event=>{
     if(event.source!==frame.contentWindow||!event.data)return;
     if(event.data.type==='NOCTURNE_WINDOW_PICK' && typeof event.data.selector==='string'){
-      const rule=event.data.selector+' {\\n  \\n}';
-      const prefix=input.value.trim() ? input.value.trimEnd()+'\\n\\n' : '';
+      const rule=event.data.selector+' {\n  \n}';
+      const prefix=input.value.trim() ? input.value.trimEnd()+'\n\n' : '';
       input.value=prefix+rule;
       const cursor=prefix.length+event.data.selector.length+5;
       input.focus();
