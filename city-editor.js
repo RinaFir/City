@@ -607,7 +607,7 @@
   });
   function renderPrompt(text){
     const escapeHTML=value=>value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-    return escapeHTML(text).replace(/#[0-9a-fA-F]{3,8}\\b/g,hex=>'<button type="button" class="prompt-color" data-copy-color="'+hex+'" title="Нажми, чтобы скопировать '+hex+'"><span class="prompt-color-swatch" style="--swatch:'+hex+'"></span><code>'+hex+'</code><span class="prompt-color-copy">копировать</span></button>');
+    return escapeHTML(text).replace(/#[0-9a-fA-F]{3,8}\b/g,hex=>'<button type="button" class="prompt-color" data-copy-color="'+hex+'" title="Нажми, чтобы скопировать '+hex+'"><span class="prompt-color-swatch" style="--swatch:'+hex+'"></span><code>'+hex+'</code><span class="prompt-color-copy">копировать</span></button>');
   }
   $('task-prompt').addEventListener('click',async event=>{
     const button=event.target.closest('[data-copy-color]');
