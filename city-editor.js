@@ -574,9 +574,49 @@
   topics.effects={title:'Эффекты',tasks:[
     {title:'Сделай окна прозрачнее',prompt:'Установи прозрачность окон центральной башни на 0.55 (55%).',hint:'Выбери окна центрального здания и задай opacity.',reference:[referenceLibrary.effects],solution:'.building-center .window {\n  opacity: 0.55;\n}',check:{selector:'.building-center .window',property:'opacity',expected:'0.55'}}
   ]};
+  const transitionReference={title:'Переходы и преобразования',items:[
+    ['transform','Изменяет положение, поворот, масштаб или наклон элемента без перестройки потока документа.',[
+      ['translate / translateX / translateY','Перемещение по горизонтали или вертикали.'],
+      ['rotate','Поворот: rotate(-65deg). Положительное значение вращает по часовой стрелке.'],
+      ['scale','Изменение размера. Значение 1 сохраняет исходный размер.']
+    ]],
+    ['transition','Описывает плавный переход между двумя значениями CSS при изменении состояния.',[
+      ['Свойство','Укажи transform, чтобы плавно менять именно преобразование.'],
+      ['Длительность','Например, 0.6s. Ноль означает мгновенное изменение.'],
+      ['Функция времени','ease, linear, ease-in, ease-out, cubic-bezier(...).'],
+      ['Отличие от animation','transition не запускается сам по себе и не повторяется бесконечно. Он реагирует на изменение значения свойства.']
+    ]]
+  ]};
+  topics.effects.tasks.push({
+    section:'Переходы между состояниями',
+    title:'Шлагбаум по сигналу',
+    prompt:'При разрешающем сигнале шлагбаум поднимается, при запрете — опускается. Сделай это переходом между состояниями: используй transform и transition. Переключатель сигнала находится рядом со шлагбаумом.',
+    hint:'Задай исходное положение для .gate-arm, положение для .gate-arm.is-open и переход transform. Не используй бесконечную animation.',
+    reference:[transitionReference],
+    solution:'.gate-arm {\n  transform: rotate(0deg);\n  transition: transform .6s ease;\n}\n.gate-arm.is-open {\n  transform: rotate(-68deg);\n}',
+    check:{mode:'gateBehavior'}
+  });
+  topics.pseudoElements.tasks.push({
+    section:'Псевдоэлементы с данными',
+    title:'Стрелки односторонней улицы',
+    prompt:'На односторонних сегментах должны появиться стрелки направления. Двусторонние участки и перекрёсток остаются без стрелок. Не добавляй элементы в HTML.',
+    hint:'Создай ::before или ::after у сегмента с data-one-way="true". Направление уже хранится в data-direction; его можно вывести через content: attr(data-direction).',
+    reference:[pseudoElementReference],
+    solution:'.road-segment[data-one-way="true"]::before {\n  content: attr(data-direction);\n  position: absolute;\n  color: #f0f3ff;\n  font-size: 18px;\n}',
+    check:{mode:'pseudoContent',expectedSelector:'.road-segment[data-one-way="true"]',directionAttribute:'data-direction'}
+  });
+  topics.selectors.tasks.push({
+    section:'Качественные селекторы',
+    title:'Дворники для всех, кроме угловых',
+    prompt:'Уборка нужна домам северного квартала, если у них есть двор, но не угловым. Соседний квартал не трогай. Напиши один селектор с :is(), :where(), :has() и :not(). Проверяется точное множество совпадений.',
+    hint:'Используй квартал как область поиска, :has() для наличия двора и :not() для исключения угловых. :is() и :where() помогут сгруппировать признаки.',
+    reference:[pseudoClassReference],
+    solution:':where(.district[data-district="north"]) .building:is([data-has-yard="true"]):not([data-position="corner"]):has(.building-sign) {\n  outline: 2px solid #60a4a1;\n}',
+    check:{mode:'selectorSet',expectedSelector:'.district[data-district="north"] .building[data-has-yard="true"]:not([data-position="corner"])'}
+  });
   let topic='selectors',index=0,pending=null,request=0,done=false;
   const apply=()=>frame.contentWindow?.postMessage({type:'NOCTURNE_APPLY_CSS',css:input.value},'*');
-  const resetInteractions=()=>frame.contentWindow?.postMessage({type:'NOCTURNE_RESET_INTERACTIONS'},'*');
+  const resetInteractions=()=>{frame.contentWindow?.postMessage({type:'NOCTURNE_RESET_INTERACTIONS'},'*');frame.contentWindow?.postMessage({type:'NOCTURNE_RESET_SCENE'},'*');};
   const setStatus=(s,kind='')=>{status.textContent=s;status.className='status'+(kind?' '+kind:'');};
   const current=()=>topics[topic].tasks[index];
   $('city-legend').innerHTML=renderCityLegend();
@@ -654,7 +694,7 @@
     if(pending||done)return;
     if(!input.value.trim()){setStatus('Сначала напиши CSS.','bad');return;}
     const id=String(++request);pending=id;setStatus('Проверка…');
-    frame.contentWindow.postMessage({type:'NOCTURNE_CHECK_TASK',id,check:current().check?.mode==='selector'?current().check:{checks:current().checks||[current().check]}},'*');
+    frame.contentWindow.postMessage({type:'NOCTURNE_CHECK_TASK',id,check:current().check?.mode?current().check:{checks:current().checks||[current().check]}},'*');
     window.setTimeout(()=>{if(pending===id){pending=null;setStatus('Город не ответил. Повтори проверку.','bad');}},1800);
   });
   window.addEventListener('message',event=>{
