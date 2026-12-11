@@ -136,6 +136,7 @@ body{overflow:hidden}
 
 /* Editable building surfaces: keep the approved photo composition, restore live DOM facade layers. */
 .building{
+  display:flex;flex-direction:column;justify-content:flex-end;
   background:linear-gradient(90deg,rgba(17,29,44,.94) 0%,rgba(54,70,89,.91) 22%,rgba(39,55,74,.93) 72%,rgba(15,27,42,.96) 100%);
   border:1px solid rgba(164,184,199,.58);border-bottom:0;
   box-shadow:inset 8px 0 16px rgba(5,13,24,.34),inset -7px 0 13px rgba(5,13,24,.38),0 4px 12px rgba(5,12,22,.22);
@@ -143,7 +144,7 @@ body{overflow:hidden}
 }
 .building:before{display:block;position:absolute;inset:0;content:"";pointer-events:none;z-index:0;background:linear-gradient(90deg,rgba(7,17,29,.28),transparent 24%,rgba(190,205,214,.08) 48%,transparent 72%,rgba(7,17,29,.3))}
 .building:after{display:block;z-index:2;opacity:.9}
-.building-floors{z-index:1;inset:10% 9% 7%;padding:5px 4px;gap:4px}
+.building-floors{position:relative;inset:auto;display:flex;flex:1;min-height:0;flex-direction:column;justify-content:space-around;z-index:1;padding:5px 4px;gap:4px}
 .floor{position:relative;z-index:1;min-height:0;flex:1;background:linear-gradient(90deg,rgba(7,17,28,.26),rgba(174,190,201,.09),rgba(7,17,28,.25));border-bottom:1px solid rgba(194,207,215,.22);gap:clamp(2px,.55vw,6px);padding:2px 3px}
 .window{position:relative;z-index:1;min-width:2px;min-height:3px;background:linear-gradient(145deg,#263d55,#101f31);border:1px solid rgba(163,184,201,.68);box-shadow:inset 0 0 5px rgba(4,11,20,.62)}
 .window.lit{background:linear-gradient(145deg,#e0d8c6,#b7b7ad 70%,#667887);border-color:#c8c3b2;box-shadow:inset 0 0 4px rgba(255,255,255,.28)}
