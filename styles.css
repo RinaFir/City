@@ -49,36 +49,35 @@
 @media(max-width:520px){.legend-group .class-list{grid-template-columns:1fr}}
 
 
-/* Mobile workbench: keep the live city and the exercise visible together. */
+/* Mobile: keep the full learning workspace reachable by normal page scrolling. */
 @media (max-width: 850px) {
-  html, body { height: 100%; overflow: hidden; }
+  html, body { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; }
   .topbar { height: 48px; min-height: 48px; padding: 0 14px; }
   .app {
-    height: calc(100svh - 48px);
-    height: calc(100dvh - 48px);
+    height: auto;
+    min-height: calc(100dvh - 48px);
     max-width: none;
-    padding: 8px 10px 10px;
+    padding: 8px 10px 24px;
     display: flex;
     flex-direction: column;
     gap: 7px;
-    overflow: hidden;
+    overflow: visible;
   }
-  .topics { flex: 0 0 auto; margin: 0; padding: 0 0 3px; scrollbar-width: none; }
-  .topics::-webkit-scrollbar { display: none; }
+  .topics { flex: 0 0 auto; margin: 0; padding: 0 0 3px; scrollbar-width: thin; }
   .workspace {
-    flex: 1 1 auto;
+    flex: 0 0 auto;
     min-height: 0;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
     gap: 8px;
-    overflow: hidden;
+    overflow: visible;
   }
   .scene-panel {
     grid-row: 1;
     display: flex;
     flex-direction: column;
     min-height: 0;
-    overflow: hidden;
+    overflow: visible;
   }
   .panel-heading { flex: 0 0 42px; height: 42px; padding: 4px 11px; }
   h1 { font-size: 17px; margin: 2px 0 0; }
@@ -91,23 +90,24 @@
     min-height: 0;
     image-rendering: auto;
   }
-  .class-map { display: none; }
+  .class-map { display: block; padding: 13px 12px 16px; }
+  .class-map-head { display: block; }
+  .class-map-head span { display: block; margin-top: 5px; line-height: 1.5; }
+  .class-list { grid-template-columns: 1fr 1fr; }
   .task-panel {
     grid-row: 2;
     position: static;
     min-height: 0;
-    padding: 10px 12px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
+    padding: 12px;
+    overflow: visible;
   }
   .task-top { font-size: 9px; }
   h2 { font-size: 17px; line-height: 1.2; margin: 7px 0 5px; }
   #task-prompt { font-size: 12px; line-height: 1.4; }
   textarea {
-    height: clamp(78px, 14dvh, 118px);
-    min-height: 78px;
-    resize: none;
+    height: 120px;
+    min-height: 100px;
+    resize: vertical;
     padding: 9px 10px;
     font-size: 12px;
     line-height: 1.5;
@@ -121,7 +121,9 @@
   .editor-actions .button { min-width: 0; padding: 8px 3px; font-size: 10px; white-space: nowrap; }
   .button.primary { margin-left: 0; }
   .status { min-height: 0; margin: 6px 0 8px; font-size: 10px; line-height: 1.35; }
-  .reference, .help { padding: 8px 0; font-size: 11px; }
+  .reference, .help { padding: 10px 0; font-size: 11px; }
+  .reference { display: block; }
+  .reference-content { display: block; }
   .task-progress { margin-top: 8px; }
 }
 @media (max-width: 380px) {
