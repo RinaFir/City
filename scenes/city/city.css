@@ -195,3 +195,5 @@ body{overflow:hidden}
  .district-south{left:3%;bottom:12%;width:24%;height:15%}
  .building-system-card{width:42%;font-size:9px}
 }
+
+.service-house.is-dispatched{outline:2px solid #d6b66e;outline-offset:3px;filter:brightness(1.25)}
