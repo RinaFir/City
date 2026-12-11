@@ -259,7 +259,8 @@
     min-height: 150px;
     height: auto;
     max-height: none;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: visible;
     padding: 8px 0 4px;
   }
   .task-panel > details.reference:not([open]) {
