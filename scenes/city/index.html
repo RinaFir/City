@@ -96,6 +96,23 @@
       });
       document.addEventListener('pointerout', refreshSelectorPreview);
 
+      // Clicking an individual window sends its exact structural CSS selector to the editor.
+      document.addEventListener('click', event => {
+        const windowNode = event.target.closest?.('.window');
+        if (!windowNode) return;
+        const floor = windowNode.closest('.floor');
+        const building = windowNode.closest('.building');
+        if (!floor || !building) return;
+        const buildingClass = Array.from(building.classList).find(name => name.startsWith('building-'));
+        if (!buildingClass) return;
+        const floorIndex = Array.from(floor.parentElement.children).indexOf(floor) + 1;
+        const windowIndex = Array.from(floor.children).filter(node => node.matches('.window')).indexOf(windowNode) + 1;
+        if (!floorIndex || !windowIndex) return;
+        const selector = '.building-' + buildingClass.slice('building-'.length) +
+          ' > .building-floors > .floor:nth-child(' + floorIndex + ') > .window:nth-of-type(' + windowIndex + ')';
+        window.parent.postMessage({type: 'NOCTURNE_WINDOW_PICK', selector}, '*');
+      });
+
       const previewPseudoPattern = /::(before|after|first-letter|first-line|selection|placeholder)\b/g;
       function refreshSelectorPreview() {
         document.querySelectorAll('[data-nocturne-selected]').forEach(node => node.removeAttribute('data-nocturne-selected'));
