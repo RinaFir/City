@@ -295,7 +295,9 @@
 
         let result = {passed: false, found: false};
         try {
-          if (data.check.mode === 'selectorSet') {
+          if (data.check.mode === 'jsBehavior') {
+            result = window.__nocturneJS ? window.__nocturneJS.check(data.check.kind) : {found:false,passed:false,reason:'target'};
+          } else if (data.check.mode === 'selectorSet') {
             result = checkSelectorSet(data.check);
           } else if (data.check.mode === 'pseudoContent') {
             result = checkPseudoContent(data.check);
