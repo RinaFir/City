@@ -650,14 +650,14 @@ city.addEventListener('click', event => {
   if (!event.target.closest('.building-system-card')) closeCard();
 });`,check:{mode:'jsBehavior',kind:'building-card'}}
   ]};
-  let editorMode='css',topic='selectors',index=0,pending=null,request=0,done=false;
+  let editorMode='css',jsHasRun=false,topic='selectors',index=0,pending=null,request=0,done=false;
   const apply=()=>{if(editorMode==='js')frame.contentWindow?.postMessage({type:'NOCTURNE_RUN_JS',code:input.value},'*');else frame.contentWindow?.postMessage({type:'NOCTURNE_APPLY_CSS',css:input.value},'*');};
   const resetInteractions=()=>{frame.contentWindow?.postMessage({type:'NOCTURNE_RESET_INTERACTIONS'},'*');frame.contentWindow?.postMessage({type:'NOCTURNE_STOP_JS'},'*');frame.contentWindow?.postMessage({type:'NOCTURNE_RESET_SCENE'},'*');};
   const setStatus=(s,kind='')=>{status.textContent=s;status.className='status'+(kind?' '+kind:'');};
   const current=()=>topics[topic].tasks[index];
   function setEditorMode(mode){editorMode=mode;document.querySelectorAll('[data-editor-mode]').forEach(button=>button.classList.toggle('active',button.dataset.editorMode===mode));$('run-js').hidden=mode!=='js';input.placeholder=mode==='js'?'// Код JavaScript для городской сцены':'.building-left { }';}
-  document.querySelectorAll('[data-editor-mode]').forEach(button=>button.addEventListener('click',()=>{setEditorMode(button.dataset.editorMode);input.value='';pending=null;done=false;$('check').disabled=false;resetInteractions();if(editorMode==='css')apply();setStatus(editorMode==='js'?'Режим JavaScript. Нажми «Запустить» после ввода кода.':'Режим CSS. Изменения применяются сразу.');}));
-  $('run-js').addEventListener('click',()=>{apply();setStatus('JavaScript запущен в городской сцене.');});
+  document.querySelectorAll('[data-editor-mode]').forEach(button=>button.addEventListener('click',()=>{setEditorMode(button.dataset.editorMode);jsHasRun=false;input.value='';pending=null;done=false;$('check').disabled=false;resetInteractions();if(editorMode==='css')apply();setStatus(editorMode==='js'?'Режим JavaScript. Нажми «Запустить» после ввода кода.':'Режим CSS. Изменения применяются сразу.');}));
+  $('run-js').addEventListener('click',()=>{apply();jsHasRun=true;setStatus('JavaScript запущен в городской сцене.');});
   $('city-legend').innerHTML=renderCityLegend();
   const legendSearch=$('legend-search');
   legendSearch.addEventListener('input',()=>{
@@ -707,7 +707,7 @@ city.addEventListener('click', event => {
     $('topic-kicker').textContent='ТЕМА '+String(Object.keys(topics).indexOf(topic)+1).padStart(2,'0')+(task.section?' · '+task.section.toUpperCase():'');
     $('topic-title').textContent=data.title;
     $('task-title').textContent=task.title;
-    setEditorMode(task.mode||'css');
+    setEditorMode(task.mode||'css');jsHasRun=false;
     $('task-prompt').innerHTML=renderPrompt(task.prompt);
     $('hint').textContent=task.hint;
     const reference=$('reference-content');reference.innerHTML=renderReference(task.reference||[]);
@@ -724,15 +724,16 @@ city.addEventListener('click', event => {
   }
   document.querySelectorAll('.topic').forEach(b=>b.addEventListener('click',()=>{topic=b.dataset.topic;index=0;render();}));
 
-  input.addEventListener('input',()=>{if(editorMode==='css')apply();else frame.contentWindow?.postMessage({type:'NOCTURNE_STOP_JS'},'*');if(done){done=false;$('check').disabled=false;}});
+  input.addEventListener('input',()=>{if(editorMode==='css')apply();else{jsHasRun=false;frame.contentWindow?.postMessage({type:'NOCTURNE_STOP_JS'},'*');}if(done){done=false;$('check').disabled=false;}});
   frame.addEventListener('load',()=>{resetInteractions();apply();});
-  $('reset').addEventListener('click',()=>{pending=null;done=false;input.value='';$('check').disabled=false;resetInteractions();apply();setStatus('Код очищен.');});
-  $('insert').addEventListener('click',()=>{input.value=current().solution;apply();setStatus('Решение вставлено в редактор.');});
+  $('reset').addEventListener('click',()=>{pending=null;done=false;jsHasRun=false;input.value='';$('check').disabled=false;resetInteractions();apply();setStatus('Код очищен.');});
+  $('insert').addEventListener('click',()=>{input.value=current().solution;apply();jsHasRun=editorMode==='js';setStatus('Решение вставлено в редактор.');});
   $('previous').addEventListener('click',()=>{if(index>0){index--;render();}});
   $('skip').addEventListener('click',()=>{if(index<topics[topic].tasks.length-1){index++;render();}});
   $('check').addEventListener('click',()=>{
     if(pending||done)return;
     if(current().mode && editorMode!==current().mode){setStatus('Для этого задания переключи редактор в режим JavaScript.','bad');return;}
+    if(editorMode==='js'&&!jsHasRun){setStatus('Сначала нажми «Запустить», чтобы выполнить код в городе.','bad');return;}
     if(!input.value.trim()){setStatus(editorMode==='js'?'Сначала напиши JavaScript.':'Сначала напиши CSS.','bad');return;}
     const id=String(++request);pending=id;setStatus('Проверка…');
     frame.contentWindow.postMessage({type:'NOCTURNE_CHECK_TASK',id,check:current().check?.mode?current().check:{checks:current().checks||[current().check]}},'*');
@@ -751,7 +752,7 @@ city.addEventListener('click', event => {
       setStatus('Выбрано конкретное окно. Селектор добавлен в редактор.');
       return;
     }
-    if(event.data.type==='NOCTURNE_JS_ERROR'){setStatus('Ошибка JavaScript: '+event.data.message,'bad');return;}
+    if(event.data.type==='NOCTURNE_JS_ERROR'){jsHasRun=false;setStatus('Ошибка JavaScript: '+event.data.message,'bad');return;}
     if(event.data.type!=='NOCTURNE_TASK_RESULT'||event.data.id!==pending)return;
     pending=null;
     if(event.data.passed){done=true;$('check').disabled=true;setStatus('Верно. Задание выполнено.','good');}
