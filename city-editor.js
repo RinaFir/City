@@ -105,78 +105,81 @@
   const renderReference=groups=>groups.map(group=>'<section class="reference-group"><h3>'+group.title+'</h3>'+group.items.map(([name,description,parts])=>'<details class="reference-property"><summary><code>'+name+'</code><span>'+description+'</span></summary>'+(parts&&parts.length?'<div class="reference-parts">'+parts.map(([label,detail])=>'<details class="reference-part"><summary>'+label+'</summary><p>'+detail+'</p></details>').join('')+'</div>':'')+'</details>').join('')+'</section>').join('')+'<p class="reference-note">Нажми на свойство, чтобы раскрыть его части. Нажми на часть, чтобы увидеть варианты и значения.</p>';
 
   const cityLegend = [
-    {title:'Здания и их части',items:[
-      ['.building','Здание','Общий класс всех трёх основных зданий. Сам элемент здания — article.'],
-      ['.building-left','Левое жилое здание','Левое здание; подпись на фасаде показывает это обозначение.'],
-      ['.building-center','Центральная башня','Среднее, самое высокое здание.'],
+    {title:'1. Основные здания',items:[
+      ['.building','Любое из трёх зданий','Общий класс всех основных зданий. Сам элемент — article.'],
+      ['.building-left','Левое жилое здание','Выбирает здание слева.'],
+      ['.building-center','Центральная башня','Выбирает среднее, самое высокое здание.'],
       ['#central-tower','Центральная башня по ID','Уникальный идентификатор центральной башни. В CSS перед именем ставится #.'],
-      ['.building-right','Правое офисное здание','Правое здание; подпись на фасаде показывает это обозначение.'],
-      ['[data-building]','Здания с атрибутом data-building','Все три здания имеют этот атрибут.'],
-      ['[data-building="residential"]','Жилое здание','Значение residential — левое жилое здание.'],
-      ['[data-building="central"]','Центральное здание','Значение central — центральная башня.'],
-      ['[data-building="office"]','Офисное здание','Значение office — правое офисное здание.'],
-      ['.building-sign','Панель с названием здания','Шапка фасада с номером и названием здания.'],
-      ['.selector-label','Подпись CSS-селектора','Маленькая подпись под названием здания: показывает класс здания.'],
-      ['.building-floors','Контейнер этажей','Внутренняя область здания, в которой расположены этажи.'],
-      ['.floor','Этаж','Один горизонтальный ряд окон внутри здания.'],
-      ['.roof','Крыша','Общий класс крыш всех трёх зданий.'],
+      ['.building-right','Правое офисное здание','Выбирает здание справа.'],
+      ['[data-building]','Любое здание по атрибуту','Все три основных здания имеют атрибут data-building.'],
+      ['[data-building="residential"]','Жилое здание по атрибуту','Значение residential — левое здание.'],
+      ['[data-building="central"]','Центральное здание по атрибуту','Значение central — центральная башня.'],
+      ['[data-building="office"]','Офисное здание по атрибуту','Значение office — правое здание.'],
+      ['.district','Квартал из трёх зданий','Общий контейнер, в котором стоят три основных здания.']
+    ]},
+    {title:'2. Части здания: от крыши до основания',items:[
+      ['.roof','Любая крыша','Общий класс крыш всех трёх зданий.'],
       ['.roof-antenna','Крыша с антенной','Вариант крыши левого жилого здания.'],
       ['.roof-crown','Крыша-корона','Вариант крыши центральной башни.'],
       ['.roof-flat','Плоская крыша','Вариант крыши правого офисного здания.'],
+      ['.building-sign','Шапка здания','Панель с номером и названием здания.'],
+      ['.selector-label','Подпись CSS-селектора','Маленькая подпись класса на фасаде.'],
+      ['.building-floors','Контейнер этажей','Область внутри здания, которая содержит все этажи. Для расстояния между этажами выбирай именно её.'],
+      ['.floor','Один этаж','Один горизонтальный ряд окон внутри здания.'],
       ['.building-base','Основание здания','Нижняя часть фасада под этажами.'],
-      ['.entrance','Вход','Дверь в основании каждого здания.']
+      ['.entrance','Входная дверь','Дверь в основании каждого здания.']
     ]},
-    {title:'Окна и их признаки',items:[
-      ['.window','Окно','Общий класс всех окон во всех трёх зданиях.'],
+    {title:'3. Окна и их состояния',items:[
+      ['.window','Любое окно','Общий класс всех окон во всех трёх зданиях.'],
       ['.lit','Светящееся окно','Дополнительный класс-признак: окно включено/светится. Это не цвет.'],
-      ['.pink','Розовое окно','Дополнительный класс-признак розового оформления окна.'],
-      ['.teal','Бирюзовое окно','Дополнительный класс-признак бирюзового оформления окна.']
+      ['.pink','Окно с розовым оформлением','Дополнительный класс-признак розового оформления окна.'],
+      ['.teal','Окно с бирюзовым оформлением','Дополнительный класс-признак бирюзового оформления окна.']
     ]},
-    {title:'Элементы окружения',items:[
-      ['.city','Вся городская сцена','Корневой контейнер города.'],
+    {title:'4. Небо и дальний план',items:[
       ['.sky','Небо','Фоновый слой неба.'],
       ['.moon','Луна','Декоративный элемент луны.'],
-      ['.cloud','Облако','Общий класс облаков.'],
-      ['.cloud-a','Первое облако','Левое облако.'],
-      ['.cloud-b','Второе облако','Правое облако.'],
-      ['.stars','Звёзды','Слой звёздного неба.'],
+      ['.cloud','Любое облако','Общий класс облаков.'],
+      ['.cloud-a','Левое облако','Первое облако.'],
+      ['.cloud-b','Правое облако','Второе облако.'],
+      ['.stars','Звёзды','Общий слой звёзд.'],
       ['.stars-a','Первый слой звёзд','Первый декоративный слой звёзд.'],
-      ['.stars-b','Второй слой звёзд','Дополнительный слой звёзд.'],
+      ['.stars-b','Второй слой звёзд','Дополнительный декоративный слой звёзд.'],
       ['.horizon-glow','Свечение горизонта','Размытое свечение у линии горизонта.'],
       ['.skyline','Дальний силуэт города','Контейнер дальних зданий на фоне.'],
       ['.skyline-far','Дальний городской силуэт','Вариант слоя дальнего силуэта.'],
-      ['.distant-tower','Далёкая башня','Общий класс декоративных башен на заднем плане.'],
-      ['.tower-a','Башня A','Первая дальняя башня.'],
-      ['.tower-b','Башня B','Вторая дальняя башня.'],
-      ['.tower-c','Башня C','Третья дальняя башня.'],
-      ['.tower-d','Башня D','Четвёртая дальняя башня.'],
-      ['.tower-e','Башня E','Пятая дальняя башня.'],
-      ['.tower-f','Башня F','Шестая дальняя башня.'],
-      ['.district','Квартал','Общий контейнер трёх основных зданий.'],
+      ['.distant-tower','Любая дальняя башня','Общий класс декоративных башен на заднем плане.'],
+      ['.tower-a','Дальняя башня A','Первая дальняя башня.'],
+      ['.tower-b','Дальняя башня B','Вторая дальняя башня.'],
+      ['.tower-c','Дальняя башня C','Третья дальняя башня.'],
+      ['.tower-d','Дальняя башня D','Четвёртая дальняя башня.'],
+      ['.tower-e','Дальняя башня E','Пятая дальняя башня.'],
+      ['.tower-f','Дальняя башня F','Шестая дальняя башня.']
+    ]},
+    {title:'5. Улица и передний план',items:[
       ['.elevated-line','Эстакада','Горизонтальная конструкция перед зданиями.'],
       ['.foreground','Передний план','Нижний слой сцены с улицей и фонарями.'],
       ['.street','Дорога','Поверхность улицы на переднем плане.'],
-      ['.street-light','Уличный фонарь','Общий класс двух фонарей.'],
+      ['.street-light','Любой уличный фонарь','Общий класс двух фонарей.'],
       ['.light-left','Левый фонарь','Левый уличный фонарь.'],
       ['.light-right','Правый фонарь','Правый уличный фонарь.'],
-      ['.road-mark','Разметка дороги','Общий класс дорожных отметок.'],
-      ['.road-mark-a','Первая дорожная отметка','Левая отметка на дороге.'],
-      ['.road-mark-b','Вторая дорожная отметка','Правая отметка на дороге.'],
+      ['.road-mark','Дорожная разметка','Общий класс дорожных отметок.'],
+      ['.road-mark-a','Левая дорожная отметка','Первая отметка на дороге.'],
+      ['.road-mark-b','Правая дорожная отметка','Вторая отметка на дороге.'],
       ['.road-reflection','Отражение на дороге','Размытое световое отражение на поверхности улицы.']
     ]},
-    {title:'Типы HTML-элементов в заданиях',items:[
+    {title:'6. HTML-теги, из которых собрана сцена',items:[
+      ['main','Вся сцена','Корневой элемент города.'],
+      ['section','Квартал','Смысловая область, группирующая квартал зданий.'],
       ['article','Здание','Каждое основное здание — элемент article. Селектор тега пишется без точки.'],
-      ['i','Окно','Каждое окно — элемент i с классом window.'],
       ['header','Шапка здания','Содержит номер и название здания.'],
       ['b','Название здания','Текстовое название внутри шапки здания.'],
+      ['i','Окно','Каждое окно — элемент i с классом window.'],
+      ['div','Контейнер или слой','Используется для этажей, крыш и других групп сцены.'],
       ['span','Вспомогательный элемент','Используется для номера и других частей сцены.'],
-      ['div','Контейнер/слой','Используется для этажей, крыш и других групп сцены.'],
-      ['section','Смысловая область','Группирует квартал зданий.'],
-      ['main','Основная область сцены','Корневой контейнер города.'],
       ['small','Мелкая подпись','Подпись CSS-класса на фасаде.']
     ]}
   ];
-  const renderCityLegend=()=>cityLegend.map(group=>'<details class="legend-group"><summary>'+group.title+' <span>'+group.items.length+'</span></summary><div class="class-list">'+group.items.map(([selector,label,description])=>'<button type="button" class="class-chip" data-selector="'+selector.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" title="'+description.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'"><code>'+selector+'</code><span><strong>'+label+'</strong>'+description+'</span></button>').join('')+'</div></details>').join('')+'<p class="legend-note">Классы с точкой, ID с #, атрибуты в квадратных скобках, теги — без префикса. В одной записи может быть несколько классов: например, .window.lit.teal.</p>';
+  const renderCityLegend=()=>cityLegend.map(group=>'<details class="legend-group"><summary>'+group.title+' <span>'+group.items.length+'</span></summary><div class="class-list">'+group.items.map(([selector,label,description])=>'<button type="button" class="class-chip" data-selector="'+selector.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" title="'+description.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'"><code>'+selector+'</code><span><strong>'+label+'</strong>'+description+'</span></button>').join('')+'</div></details>').join('')+'<p class="legend-note">Точка обозначает класс, # — ID, квадратные скобки — атрибут, тег пишется без префикса. Нажатие на элемент вставляет его селектор в редактор.</p>';
 
   const basicSelectorReference={title:'Простые селекторы и сочетание признаков',items:[
     ['Селектор тега','Выбирает элементы по названию HTML-тега.',[
@@ -577,8 +580,25 @@
   const setStatus=(s,kind='')=>{status.textContent=s;status.className='status'+(kind?' '+kind:'');};
   const current=()=>topics[topic].tasks[index];
   $('city-legend').innerHTML=renderCityLegend();
-  // Keep the scene map expanded: element names must be discoverable without extra clicks.
-  $('city-legend').querySelectorAll('details').forEach(group=>group.open=true);
+  const legendSearch=$('legend-search');
+  legendSearch.addEventListener('input',()=>{
+    const query=legendSearch.value.trim().toLocaleLowerCase('ru');
+    let matches=0;
+    $('city-legend').querySelectorAll('.legend-group').forEach(group=>{
+      let groupMatches=0;
+      group.querySelectorAll('.class-chip').forEach(item=>{
+        const visible=!query||item.textContent.toLocaleLowerCase('ru').includes(query)||item.dataset.selector.toLocaleLowerCase('ru').includes(query);
+        item.hidden=!visible;
+        if(visible){groupMatches++;matches++;}
+      });
+      group.hidden=groupMatches===0;
+      if(query&&groupMatches)group.open=true;
+      if(!query)group.open=false;
+    });
+    let empty=$('city-legend').querySelector('.legend-empty');
+    if(!empty){empty=document.createElement('p');empty.className='legend-empty';empty.textContent='Ничего не найдено. Попробуй другое название: например, «этаж», «окно» или «крыша».';$('city-legend').appendChild(empty);}
+    empty.hidden=!query||matches>0;
+  });
   $('city-legend').addEventListener('click',event=>{
     const button=event.target.closest('[data-selector]');
     if(!button)return;
