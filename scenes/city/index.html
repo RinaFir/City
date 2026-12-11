@@ -225,7 +225,7 @@
             document.querySelectorAll(hostSelector).forEach(node => {
               const pseudo = selector.includes('::before') ? '::before' : '::after';
               const content = getComputedStyle(node, pseudo).content;
-              if (content && content !== 'none' && content !== 'normal' && content !== '""') {
+              if (content && content !== 'none' && content !== 'normal' && content !== '""' && getComputedStyle(node, pseudo).display !== 'none' && getComputedStyle(node, pseudo).visibility !== 'hidden') {
                 actual.add(node);
                 const expectedValue = node.getAttribute(check.directionAttribute);
                 if (!expectedValue || content.replace(/^["']|["']$/g, '') !== expectedValue) validContent = false;
