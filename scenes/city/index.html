@@ -184,7 +184,8 @@
 
           const applied = getAppliedElements(item.property);
           if (!sameElements(applied, targets)) {
-            return {found: true, passed: false, reason: 'scope'};
+            const missingTargets = targets.some(target => !applied.has(target));
+            return {found: true, passed: false, reason: missingTargets ? 'target' : 'scope'};
           }
 
           const valuesMatch = targets.every(target =>
