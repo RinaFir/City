@@ -200,11 +200,16 @@
         const expected = Array.from(document.querySelectorAll(check.expectedSelector));
         if (!expected.length) return {found:false,passed:false,reason:'target'};
         const actual = new Set();
+        let requiredFunctionsPresent = false;
         collectStyleRules(playerStyle?.sheet?.cssRules || []).forEach(rule => {
           if (!rule.style.length) return;
+          const required = check.requiredPseudoFunctions || [];
+          if (required.length && required.every(token => rule.selectorText.includes(token))) requiredFunctionsPresent = true;
           try { document.querySelectorAll(rule.selectorText).forEach(node => actual.add(node)); } catch (error) {}
         });
-        return {found:true,passed:sameElements(actual, expected),reason:sameElements(actual, expected)?'':'scope'};
+        const exactSet = sameElements(actual, expected);
+        const passed = exactSet && requiredFunctionsPresent;
+        return {found:true,passed,reason:passed?'':exactSet?'selector':'scope'};
       }
 
       function checkPseudoContent(check) {
@@ -240,20 +245,28 @@
         const configured = getComputedStyle(gate);
         const hasTransition = configured.transitionProperty.split(',').some(value => value.trim() === 'all' || value.trim() === 'transform')
           && configured.transitionDuration.split(',').some(value => parseFloat(value) > 0);
-        const noInfiniteAnimation = configured.animationName === 'none';
         gate.style.transition = 'none';
         gate.style.animation = 'none';
         gate.classList.remove('is-open');
         const closed = getComputedStyle(gate).transform;
+        const closedAnimation = getComputedStyle(gate).animationName;
         gate.classList.add('is-open');
         const open = getComputedStyle(gate).transform;
+        const openAnimation = getComputedStyle(gate).animationName;
         gate.classList.remove('is-open');
         void gate.offsetWidth;
         const reset = getComputedStyle(gate).transform;
+        gate.classList.add('is-open');
+        const openAgain = getComputedStyle(gate).transform;
+        gate.classList.remove('is-open');
+        const closedAgain = getComputedStyle(gate).transform;
+        void gate.offsetWidth;
         gate.style.transition = originalTransition;
         gate.style.animation = originalAnimation;
         gate.dataset.gateState = 'closed';
-        const passed = closed !== open && open !== 'none' && reset === closed && hasTransition && noInfiniteAnimation;
+        const noInfiniteAnimation = closedAnimation === 'none' && openAnimation === 'none';
+        const noResidualTransition = gate.getAnimations().length === 0;
+        const passed = closed !== open && open !== 'none' && reset === closed && openAgain === open && closedAgain === closed && hasTransition && noInfiniteAnimation && noResidualTransition;
         return {found:true,passed,reason:passed?'':'value'};
       }
 
