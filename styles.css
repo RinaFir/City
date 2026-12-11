@@ -307,3 +307,10 @@
     margin-top: 6px;
   }
 }
+
+
+/* Compact language switch for the CSS and JavaScript city editors. */
+.editor-mode{display:flex;gap:6px;margin:0 0 8px}
+.editor-mode button{border:1px solid #33425a;background:#111a2b;color:#9eafc5;border-radius:4px;padding:6px 12px;font:600 11px/1.2 inherit;cursor:pointer}
+.editor-mode button.active{border-color:#60a4a1;color:#e4f0ef;background:#18303a}
+#run-js[hidden]{display:none}
