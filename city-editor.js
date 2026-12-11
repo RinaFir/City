@@ -577,6 +577,8 @@
   const setStatus=(s,kind='')=>{status.textContent=s;status.className='status'+(kind?' '+kind:'');};
   const current=()=>topics[topic].tasks[index];
   $('city-legend').innerHTML=renderCityLegend();
+  // Keep the scene map expanded: element names must be discoverable without extra clicks.
+  $('city-legend').querySelectorAll('details').forEach(group=>group.open=true);
   $('city-legend').addEventListener('click',event=>{
     const button=event.target.closest('[data-selector]');
     if(!button)return;
@@ -591,7 +593,7 @@
     $('task-prompt').textContent=task.prompt;
     $('hint').textContent=task.hint;
     const reference=$('reference-content');reference.innerHTML=renderReference(task.reference||[]);
-    $('reference-content').closest('details').open=false;
+    $('reference-content').closest('details').open=true;
     $('solution').textContent=task.solution;
     $('task-count').textContent=String(index+1).padStart(2,'0')+' / '+String(data.tasks.length).padStart(2,'0');
     $('previous').disabled=index===0;
