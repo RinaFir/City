@@ -9,6 +9,7 @@
 - [Движок и интерфейс](./docs/02-ENGINE-AND-INTERFACE.md)
 - [План реализации](./docs/03-ROADMAP.md)
 - [Фактический статус и аудит прототипа](./STATUS.md)
+- [JavaScript City Systems — программируемый город](./docs/04-JAVASCRIPT-CITY.md)
 
 ## Запуск
 
