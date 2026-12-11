@@ -490,10 +490,10 @@
   ]};
   const topics={
     frame:{title:'Рамки',tasks:[
-      {section:'Основы рамки',title:'Добавь сплошную рамку окнам',prompt:'Добавь окнам центральной башни рамку со всех четырёх сторон: толщиной 2px, сплошную, бирюзового цвета.',hint:'Сокращённая запись border задаёт толщину, стиль и цвет сразу для всех четырёх сторон.',reference:[referenceLibrary.frame],solution:'.building-center .window {\n  border: 2px solid #60a4a1;\n}',checks:['top','right','bottom','left'].flatMap(side=>[{selector:'.building-center .window',property:`border-${side}-width`,expected:'2px'},{selector:'.building-center .window',property:`border-${side}-style`,expected:'solid'},{selector:'.building-center .window',property:`border-${side}-color`,expected:'rgb(96, 164, 161)'}])}
+      {section:'Основы рамки',title:'Добавь сплошную рамку окнам',prompt:'Добавь окнам центральной башни рамку со всех четырёх сторон: толщиной 2px, сплошную, цвет #60a4a1.',hint:'Сокращённая запись border задаёт толщину, стиль и цвет сразу для всех четырёх сторон.',reference:[referenceLibrary.frame],solution:'.building-center .window {\n  border: 2px solid #60a4a1;\n}',checks:['top','right','bottom','left'].flatMap(side=>[{selector:'.building-center .window',property:`border-${side}-width`,expected:'2px'},{selector:'.building-center .window',property:`border-${side}-style`,expected:'solid'},{selector:'.building-center .window',property:`border-${side}-color`,expected:'rgb(96, 164, 161)'}])}
     ]},
     outline:{title:'Внешний контур',tasks:[
-      {section:'Основы внешнего контура',title:'Обведи центральную башню снаружи',prompt:'Добавь центральной башне внешний контур толщиной 2px, штриховой, бирюзовый. Контур не должен менять размеры элемента.',hint:'Для внешнего контура используется outline, а не border.',reference:[referenceLibrary.outline],solution:'.building-center {\n  outline: 2px dashed #60a4a1;\n}',checks:[{selector:'.building-center',property:'outline-width',expected:'2px'},{selector:'.building-center',property:'outline-style',expected:'dashed'},{selector:'.building-center',property:'outline-color',expected:'rgb(96, 164, 161)'}]}
+      {section:'Основы внешнего контура',title:'Обведи центральную башню снаружи',prompt:'Добавь центральной башне внешний контур толщиной 2px, штриховой, цвет #60a4a1. Контур не должен менять размеры элемента.',hint:'Для внешнего контура используется outline, а не border.',reference:[referenceLibrary.outline],solution:'.building-center {\n  outline: 2px dashed #60a4a1;\n}',checks:[{selector:'.building-center',property:'outline-width',expected:'2px'},{selector:'.building-center',property:'outline-style',expected:'dashed'},{selector:'.building-center',property:'outline-color',expected:'rgb(96, 164, 161)'}]}
     ]},
     selectors:{title:'Селекторы',tasks:[
       {section:'Простые селекторы',title:'Выбери все элементы внутри города',prompt:'Выбери все элементы внутри городской сцены: крыши, здания, этажи, окна и остальные вложенные элементы. Сам контейнер города выбирать не нужно.',hint:'Звёздочка * выбирает любой элемент. Поставь её после .city и пробела, чтобы ограничить выборку содержимым города.',reference:[basicSelectorReference],solution:'.city * {\n  \n}',check:{mode:'selector',selector:'.city *',mustContain:[".city","*"]}},
@@ -605,12 +605,30 @@
     input.value=button.dataset.selector+' {\n  \n}';
     input.focus();apply();setStatus('Селектор добавлен. Измени нужные свойства.');
   });
+  function renderPrompt(text){
+    const escapeHTML=value=>value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    return escapeHTML(text).replace(/#[0-9a-fA-F]{3,8}\\b/g,hex=>'<button type="button" class="prompt-color" data-copy-color="'+hex+'" title="Нажми, чтобы скопировать '+hex+'"><span class="prompt-color-swatch" style="--swatch:'+hex+'"></span><code>'+hex+'</code><span class="prompt-color-copy">копировать</span></button>');
+  }
+  $('task-prompt').addEventListener('click',async event=>{
+    const button=event.target.closest('[data-copy-color]');
+    if(!button)return;
+    const value=button.dataset.copyColor;
+    try{
+      if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(value);
+      else{
+        const temp=document.createElement('textarea');temp.value=value;temp.style.position='fixed';temp.style.opacity='0';document.body.appendChild(temp);temp.select();
+        if(!document.execCommand('copy'))throw new Error('copy failed');temp.remove();
+      }
+      button.classList.add('copied');button.querySelector('.prompt-color-copy').textContent='скопировано';
+      setTimeout(()=>{button.classList.remove('copied');button.querySelector('.prompt-color-copy').textContent='копировать';},1400);
+    }catch(error){setStatus('Не удалось скопировать автоматически. Выдели код цвета вручную.','bad');}
+  });
   function render(){
     const data=topics[topic],task=current();
     $('topic-kicker').textContent='ТЕМА '+String(Object.keys(topics).indexOf(topic)+1).padStart(2,'0')+(task.section?' · '+task.section.toUpperCase():'');
     $('topic-title').textContent=data.title;
     $('task-title').textContent=task.title;
-    $('task-prompt').textContent=task.prompt;
+    $('task-prompt').innerHTML=renderPrompt(task.prompt);
     $('hint').textContent=task.hint;
     const reference=$('reference-content');reference.innerHTML=renderReference(task.reference||[]);
     $('reference-content').closest('details').open=true;
