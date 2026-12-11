@@ -59,9 +59,9 @@
   south.dataset.district = 'south';
   south.setAttribute('aria-label', 'Южный квартал');
   south.innerHTML = `
-    <article class="building service-house" data-building="service" data-district="south" data-has-yard="true" data-position="inner" data-building-name="Service 01" data-building-type="service" data-floors="2"><span class="service-roof"></span><span class="service-body"></span></article>
-    <article class="building service-house" data-building="service" data-district="south" data-has-yard="true" data-position="corner" data-building-name="Service 02" data-building-type="service" data-floors="2"><span class="service-roof"></span><span class="service-body"></span></article>
-    <article class="building service-house" data-building="service" data-district="south" data-has-yard="false" data-position="inner" data-building-name="Service 03" data-building-type="service" data-floors="1"><span class="service-roof"></span><span class="service-body"></span></article>
+    <article class="building service-house" data-building="service" data-district="south" data-has-yard="true" data-position="inner" data-emergency="true" data-emergency-type="power" data-building-name="Service 01" data-building-type="service" data-floors="2"><span class="service-roof"></span><span class="service-body"></span></article>
+    <article class="building service-house" data-building="service" data-district="south" data-has-yard="true" data-position="corner" data-emergency="true" data-emergency-type="water" data-building-name="Service 02" data-building-type="service" data-floors="2"><span class="service-roof"></span><span class="service-body"></span></article>
+    <article class="building service-house" data-building="service" data-district="south" data-has-yard="false" data-position="inner" data-emergency="false" data-kind="decoration" data-building-name="Service 03" data-building-type="service" data-floors="1"><span class="service-roof"></span><span class="service-body"></span></article>
   `;
   city.appendChild(south);
 
