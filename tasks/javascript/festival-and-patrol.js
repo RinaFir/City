@@ -55,6 +55,8 @@ function travel(time) {
 }
 requestAnimationFrame(travel);`,check:{mode:"jsBehavior",kind:"patrol"}}
 ];
+tasks[0].reference=[references[0]];
+tasks[1].reference=[references[1]];
 window.NOCTURNE_JS_TASK_MODULES=window.NOCTURNE_JS_TASK_MODULES||{};
 window.NOCTURNE_JS_TASK_MODULES.festivalPatrol={title:"Фестиваль и патруль",tasks};
 })();
