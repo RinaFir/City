@@ -314,3 +314,74 @@
 .editor-mode button{border:1px solid #33425a;background:#111a2b;color:#9eafc5;border-radius:4px;padding:6px 12px;font-family:inherit;font-size:11px;font-weight:600;line-height:1.2;cursor:pointer}
 .editor-mode button.active{border-color:#60a4a1;color:#e4f0ef;background:#18303a}
 #run-js[hidden]{display:none}
+
+/* Readable reference typography: keep the guide comfortable on desktop and phones. */
+.reference {
+  font-size: 14px;
+  line-height: 1.65;
+}
+.reference > summary {
+  font-size: 15px;
+  line-height: 1.45;
+}
+.reference-group h3 {
+  font-size: 14px;
+  line-height: 1.45;
+}
+.reference-item {
+  gap: 10px;
+  padding: 7px 0;
+}
+.reference-item code,
+.reference-property > summary code {
+  font-size: 13px;
+  line-height: 1.55;
+}
+.reference-item p,
+.reference-property > summary span,
+.reference-part p,
+.reference-note {
+  font-size: 13px;
+  line-height: 1.65;
+}
+.reference-property {
+  padding: 9px 0;
+}
+.reference-property > summary {
+  gap: 10px;
+}
+.reference-part {
+  padding: 7px 0;
+}
+.reference-part > summary {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.reference-part p {
+  margin-top: 7px;
+}
+@media (max-width: 520px) {
+  .reference {
+    font-size: 14px;
+  }
+  .reference-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+  }
+  .reference-item code,
+  .reference-property > summary code {
+    font-size: 13px;
+  }
+  .reference-item p,
+  .reference-property > summary span,
+  .reference-part p,
+  .reference-note {
+    font-size: 13px;
+    line-height: 1.65;
+  }
+  .reference-group h3,
+  .reference-part > summary {
+    font-size: 14px;
+  }
+}
+
