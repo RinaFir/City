@@ -7,5 +7,5 @@
     if (referenceMap[index].length) task.reference = referenceMap[index].map(referenceIndex => references[referenceIndex]);
   });
   window.NOCTURNE_TASK_MODULES = window.NOCTURNE_TASK_MODULES || {};
-  window.NOCTURNE_TASK_MODULES.pseudoClasses = {"title":"Псевдоклассы","tasks":[]}.constructor === Object ? {title:"Псевдоклассы",tasks} : null;
+  window.NOCTURNE_TASK_MODULES.pseudoClasses = {title:"Псевдоклассы",tasks};
 })();
