@@ -360,7 +360,9 @@
             result = checkPseudoContent(data.check);
           } else if (data.check.mode === 'layerPriority') {
             result = checkLayerPriority(data.check);
-          } else if (data.check.mode === 'importantOverride') {\n            result = checkImportantOverride(data.check);\n          } else if (data.check.mode === 'gateBehavior') {
+          } else if (data.check.mode === 'importantOverride') {
+            result = checkImportantOverride(data.check);
+          } else if (data.check.mode === 'gateBehavior') {
             result = checkGateBehavior();
           } else if (data.check.mode === 'selector') {
             const pseudoPattern = /::(before|after|first-letter|first-line|selection|placeholder)\b/g;
