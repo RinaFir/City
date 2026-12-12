@@ -2,6 +2,12 @@
   const city = document.querySelector('.city');
   const district = document.querySelector('.district');
   if (!city || !district || document.querySelector('.gate-system')) return;
+  window.addEventListener('message', event => {
+    if (event.source !== window.parent || !event.data || event.data.type !== 'NOCTURNE_SCENE_PROFILE') return;
+    const profile = ['dispatcher','festival','gate'].includes(event.data.profile) ? event.data.profile : '';
+    document.body.classList.remove('scene-profile-dispatcher','scene-profile-festival','scene-profile-gate');
+    if (profile) document.body.classList.add('scene-profile-' + profile);
+  });
 
   // A real, editable crossing placed on the existing foreground road.
   const crossing = document.createElement('section');
