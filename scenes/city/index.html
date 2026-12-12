@@ -285,12 +285,27 @@
           });
         }
         walk(playerStyle?.sheet?.cssRules || []);
-        const base = rules.find(rule => rule.selector === check.baseSelector && rule.value === check.baseValue && rule.priority === 'important');
-        const override = rules.find(rule => rule.selector === check.overrideSelector && rule.value === check.overrideValue && rule.priority === 'important');
+        const selectsExactTargets = selector => {
+          try {
+            const selected = Array.from(document.querySelectorAll(selector));
+            return selected.length === targets.length && targets.every(node => selected.includes(node));
+          } catch (error) { return false; }
+        };
+        const base = rules.some(rule =>
+          rule.selector === check.baseSelector &&
+          rule.value === check.baseValue &&
+          rule.priority === 'important' &&
+          selectsExactTargets(rule.selector)
+        );
+        const override = rules.some(rule =>
+          rule.value === check.overrideValue &&
+          rule.priority === 'important' &&
+          selectsExactTargets(rule.selector)
+        );
         const computed = targets.every(node => getComputedStyle(node).opacity === check.expected);
         const neighbors = Array.from(document.querySelectorAll('.building-left .window, .building-right .window'));
         const scope = neighbors.length > 0 && neighbors.every(node => getComputedStyle(node).opacity === '1');
-        const passed = !!base && !!override && computed && scope;
+        const passed = base && override && computed && scope;
         return {found:true,passed,reason:passed?'':'value'};
       }
 
