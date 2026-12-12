@@ -97,6 +97,7 @@
   const resetInteractions=()=>{frame.contentWindow?.postMessage({type:'NOCTURNE_RESET_INTERACTIONS'},'*');frame.contentWindow?.postMessage({type:'NOCTURNE_STOP_JS'},'*');frame.contentWindow?.postMessage({type:'NOCTURNE_RESET_SCENE'},'*');};
   const setStatus=(s,kind='')=>{status.textContent=s;status.className='status'+(kind?' '+kind:'');};
   const current=()=>topics[topic].tasks[index];
+  const syncSceneProfile=()=>{const task=current();const kind=task.check?.kind||'';const profile=kind==='dispatcher'?'dispatcher':kind==='festival'||kind==='patrol'?'festival':kind==='gateBehavior'?'gate':'';frame.contentWindow?.postMessage({type:'NOCTURNE_SCENE_PROFILE',profile},'*');};
   function setEditorMode(mode){editorMode=mode;document.querySelectorAll('[data-editor-mode]').forEach(button=>button.classList.toggle('active',button.dataset.editorMode===mode));$('run-js').hidden=mode!=='js';input.placeholder=mode==='js'?'// Код JavaScript для городской сцены':'.building-left { }';}
   document.querySelectorAll('[data-editor-mode]').forEach(button=>button.addEventListener('click',()=>{setEditorMode(button.dataset.editorMode);jsHasRun=false;input.value='';pending=null;done=false;$('check').disabled=false;resetInteractions();if(editorMode==='css')apply();setStatus(editorMode==='js'?'Режим JavaScript. Нажми «Запустить» после ввода кода.':'Режим CSS. Изменения применяются сразу.');}));
   $('run-js').addEventListener('click',()=>{apply();jsHasRun=true;setStatus('JavaScript запущен в городской сцене.');});
@@ -161,13 +162,13 @@
     $('progress').style.width=((index+1)/data.tasks.length*100)+'%';
     input.value='';pending=null;done=false;$('check').disabled=false;
     document.querySelectorAll('.help[open]').forEach(x=>x.open=false);
-    setStatus('Изменения сразу видны в городе.');resetInteractions();apply();
+    setStatus('Изменения сразу видны в городе.');resetInteractions();syncSceneProfile();apply();
     document.querySelectorAll('.topic').forEach(b=>b.classList.toggle('active',b.dataset.topic===topic));
   }
   document.querySelectorAll('.topic').forEach(b=>b.addEventListener('click',()=>{topic=b.dataset.topic;index=0;render();}));
 
   input.addEventListener('input',()=>{if(editorMode==='css')apply();else{jsHasRun=false;frame.contentWindow?.postMessage({type:'NOCTURNE_STOP_JS'},'*');}if(done){done=false;$('check').disabled=false;}});
-  frame.addEventListener('load',()=>{resetInteractions();apply();});
+  frame.addEventListener('load',()=>{resetInteractions();syncSceneProfile();apply();});
   $('reset').addEventListener('click',()=>{pending=null;done=false;jsHasRun=false;input.value='';$('check').disabled=false;resetInteractions();apply();setStatus('Код очищен.');});
   $('insert').addEventListener('click',()=>{input.value=current().solution;apply();jsHasRun=editorMode==='js';setStatus('Решение вставлено в редактор.');});
   $('previous').addEventListener('click',()=>{if(index>0){index--;render();}});
