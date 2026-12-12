@@ -216,11 +216,55 @@
     return {found:true,passed,reason:passed?'':'behavior'};
   }
 
+
+  function checkFestival() {
+    const plaza=city.querySelector('.festival-plaza'), button=city.querySelector('.festival-toggle');
+    const lights=Array.from(city.querySelectorAll('.festival-light'));
+    if(!plaza||!button||lights.length<4||!source.trim()) return {found:false,passed:false,reason:'target'};
+    const first=run(source); if(!first.ok) return {found:true,passed:false,reason:'script'};
+    click(button);
+    const on=plaza.classList.contains('is-live')&&lights.every((node,index)=>node.classList.contains('is-on')===(index%2===0));
+    const eventHandlers=registered.filter(item=>item.target===city&&item.type==='festival:change').length===1;
+    const clickHandlers=registered.filter(item=>item.target===button&&item.type==='click').length===1;
+    click(button);
+    const off=!plaza.classList.contains('is-live')&&lights.every(node=>!node.classList.contains('is-on'));
+    run(source);click(button);
+    const repeat=plaza.classList.contains('is-live')&&registered.filter(item=>item.target===city&&item.type==='festival:change').length===1&&registered.filter(item=>item.target===button&&item.type==='click').length===1;
+    stop();
+    const cleanup=!plaza.classList.contains('is-live')&&lights.every(node=>!node.classList.contains('is-on'));
+    run(source);
+    const passed=on&&off&&eventHandlers&&clickHandlers&&repeat&&cleanup;
+    return {found:true,passed,reason:passed?'':'behavior'};
+  }
+  function checkPatrol() {
+    const zone=city.querySelector('.riverside-district'),unit=zone?.querySelector('.patrol-unit');
+    const stops=Array.from(zone?.querySelectorAll('.patrol-stop')||[]);
+    if(!zone||!unit||stops.length!==3||!source.trim()) return {found:false,passed:false,reason:'target'};
+    const originalRAF=window.requestAnimationFrame,originalCancel=window.cancelAnimationFrame,queue=[];
+    window.requestAnimationFrame=callback=>{queue.push(callback);return queue.length;};
+    window.cancelAnimationFrame=()=>{};
+    const first=run(source);
+    if(!first.ok){window.requestAnimationFrame=originalRAF;window.cancelAnimationFrame=originalCancel;return {found:true,passed:false,reason:'script'};}
+    let time=0,steps=0;
+    while(queue.length&&steps<12){const callback=queue.shift();callback(time);time+=600;steps++;}
+    const moved=unit.style.left===stops[2].dataset.x+'%'&&unit.style.top===stops[2].dataset.y+'%';
+    const visited=stops.every(node=>node.classList.contains('is-visited'));
+    const arrived=unit.classList.contains('is-arrived'),finished=queue.length===0&&steps<=6;
+    stop();
+    window.requestAnimationFrame=originalRAF;window.cancelAnimationFrame=originalCancel;
+    const cleanup=!unit.classList.contains('is-arrived')&&stops.every(node=>!node.classList.contains('is-visited'))&&!unit.style.left&&!unit.style.top;
+    run(source);
+    const passed=moved&&visited&&arrived&&finished&&cleanup;
+    return {found:true,passed,reason:passed?'':'behavior'};
+  }
+
   window.__nocturneJS = {
     run, stop,
     check(kind) {
       if (kind === 'dispatcher') return checkDispatcher();
       if (kind === 'building-card') return checkBuildingCard();
+      if (kind === 'festival') return checkFestival();
+      if (kind === 'patrol') return checkPatrol();
       return {found:false,passed:false,reason:'target'};
     }
   };
