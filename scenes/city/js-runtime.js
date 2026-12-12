@@ -147,7 +147,7 @@
     if (!quarter || !power || !water || !decor || !outside || !source.trim()) return {found:false,passed:false,reason:'target'};
     const first = run(source);
     if (!first.ok) return {found:true,passed:false,reason:'script'};
-    cleanDispatcherTargets(); click(power);
+    cleanDispatcherTargets(); click(power.querySelector('.service-body') || power);
     const powerWorked = power.classList.contains('is-dispatched');
     click(water); click(decor); click(outside);
     const filtersWorked = !water.classList.contains('is-dispatched') && !decor.classList.contains('is-dispatched') && !outside.classList.contains('is-dispatched');
@@ -157,7 +157,7 @@
     cleanDispatcherTargets(); click(power);
     const repeatWorked = power.classList.contains('is-dispatched') &&
       registered.filter(item => item.type === 'click' && item.target === quarter).length === 1;
-    stop(); cleanDispatcherTargets(); click(power);
+    stop(); cleanDispatcherTargets(); click(power.querySelector('.service-body') || power);
     const cleanupWorked = !power.classList.contains('is-dispatched');
     run(source);
     const passed = powerWorked && filtersWorked && oneDelegatedHandler && usedClosest && repeatWorked && cleanupWorked;
@@ -181,36 +181,38 @@
     if (!card || !first || !second || !source.trim()) return {found:false,passed:false,reason:'target'};
     const initial = run(source);
     if (!initial.ok) return {found:true,passed:false,reason:'script'};
-    resetCard(); click(first);
+    resetCard(); click(first.querySelector('.window') || first);
     const firstOK = !card.hidden &&
       card.querySelector('.building-card-name').textContent === first.dataset.buildingName &&
       card.querySelector('.building-card-type').textContent.includes(first.dataset.buildingType) &&
       card.querySelector('.building-card-floors').textContent.includes(first.dataset.floors) &&
       first.classList.contains('is-selected');
-    click(second);
+    click(second.querySelector('.window') || second);
     const onlyOne = second.classList.contains('is-selected') && !first.classList.contains('is-selected');
     const secondOK = card.querySelector('.building-card-name').textContent === second.dataset.buildingName &&
       card.querySelector('.building-card-type').textContent.includes(second.dataset.buildingType) &&
       card.querySelector('.building-card-floors').textContent.includes(second.dataset.floors);
+    click(card.querySelector('.building-card-name'));
+    const panelStayedOpen = !card.hidden && second.classList.contains('is-selected');
     const closeButton = card.querySelector('.building-card-close');
     if (closeButton) click(closeButton);
     const buttonClosed = !!closeButton && card.hidden && !city.querySelector('.is-selected') &&
       !card.querySelector('.building-card-name').textContent &&
       !card.querySelector('.building-card-type').textContent &&
       !card.querySelector('.building-card-floors').textContent;
-    click(first);
+    click(first.querySelector('.window') || first);
     click(city);
     const closed = card.hidden && !city.querySelector('.is-selected') &&
       !card.querySelector('.building-card-name').textContent &&
       !card.querySelector('.building-card-type').textContent &&
       !card.querySelector('.building-card-floors').textContent;
     const delegated = registered.filter(item => item.type === 'click' && item.target === city).length === 1;
-    run(source); resetCard(); click(first);
+    run(source); resetCard(); click(first.querySelector('.window') || first);
     const repeat = !card.hidden && registered.filter(item => item.type === 'click' && item.target === city).length === 1;
-    stop(); resetCard(); click(first);
+    stop(); resetCard(); click(first.querySelector('.window') || first);
     const cleanup = card.hidden && !first.classList.contains('is-selected');
     run(source);
-    const passed = firstOK && onlyOne && secondOK && buttonClosed && closed && delegated && repeat && cleanup;
+    const passed = firstOK && onlyOne && secondOK && buttonClosed && panelStayedOpen && closed && delegated && repeat && cleanup;
     return {found:true,passed,reason:passed?'':'behavior'};
   }
 
