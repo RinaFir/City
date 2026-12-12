@@ -237,6 +237,37 @@
         return {found:true,passed,reason:passed?'':'scope'};
       }
 
+      function checkLayerPriority(check) {
+        const targets = Array.from(document.querySelectorAll(check.selector || ''));
+        if (!targets.length) return {found:false,passed:false,reason:'target'};
+        const layerBlocks = [];
+        const matchingRules = [];
+        function walk(rules, layerName = '') {
+          Array.from(rules || []).forEach(rule => {
+            const isLayerBlock = rule && typeof rule.name === 'string' && rule.cssRules;
+            const currentLayer = isLayerBlock ? rule.name : layerName;
+            if (isLayerBlock) layerBlocks.push(rule.name);
+            if (rule.selectorText && rule.style) {
+              matchingRules.push({layer:currentLayer,selector:rule.selectorText,opacity:rule.style.getPropertyValue('opacity').trim()});
+            }
+            if (rule.cssRules) walk(rule.cssRules, currentLayer);
+          });
+        }
+        walk(playerStyle?.sheet?.cssRules || []);
+        const expectedLayers = check.layers || [];
+        const positions = expectedLayers.map(name => layerBlocks.indexOf(name));
+        const ordered = positions.every((position,index) => position >= 0 && (index === 0 || position > positions[index-1]));
+        const rulesPresent = (check.rules || []).every(expected =>
+          matchingRules.some(actual => actual.layer === expected.layer &&
+            actual.selector === expected.selector && actual.opacity === expected.value)
+        );
+        const valuesMatch = targets.every(node => getComputedStyle(node).opacity === check.expected);
+        const scopeMatches = document.querySelectorAll('.building-left .window, .building-right .window').length > 0 &&
+          Array.from(document.querySelectorAll('.building-left .window, .building-right .window')).every(node => getComputedStyle(node).opacity === '1');
+        const passed = ordered && rulesPresent && valuesMatch && scopeMatches;
+        return {found:true,passed,reason:passed?'':'value'};
+      }
+
       function checkGateBehavior() {
         const gate = document.querySelector('.gate-arm');
         if (!gate) return {found:false,passed:false,reason:'target'};
@@ -301,6 +332,8 @@
             result = checkSelectorSet(data.check);
           } else if (data.check.mode === 'pseudoContent') {
             result = checkPseudoContent(data.check);
+          } else if (data.check.mode === 'layerPriority') {
+            result = checkLayerPriority(data.check);
           } else if (data.check.mode === 'gateBehavior') {
             result = checkGateBehavior();
           } else if (data.check.mode === 'selector') {
