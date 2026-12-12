@@ -268,6 +268,32 @@
         return {found:true,passed,reason:passed?'':'value'};
       }
 
+      function checkImportantOverride(check) {
+        const targets = Array.from(document.querySelectorAll(check.selector || ''));
+        if (!targets.length) return {found:false,passed:false,reason:'target'};
+        const rules = [];
+        function walk(cssRules) {
+          Array.from(cssRules || []).forEach(rule => {
+            if (rule.selectorText && rule.style) {
+              rules.push({
+                selector: rule.selectorText,
+                value: rule.style.getPropertyValue('opacity').trim(),
+                priority: rule.style.getPropertyPriority('opacity')
+              });
+            }
+            if (rule.cssRules) walk(rule.cssRules);
+          });
+        }
+        walk(playerStyle?.sheet?.cssRules || []);
+        const base = rules.find(rule => rule.selector === check.baseSelector && rule.value === check.baseValue && rule.priority === 'important');
+        const override = rules.find(rule => rule.selector === check.overrideSelector && rule.value === check.overrideValue && rule.priority === 'important');
+        const computed = targets.every(node => getComputedStyle(node).opacity === check.expected);
+        const neighbors = Array.from(document.querySelectorAll('.building-left .window, .building-right .window'));
+        const scope = neighbors.length > 0 && neighbors.every(node => getComputedStyle(node).opacity === '1');
+        const passed = !!base && !!override && computed && scope;
+        return {found:true,passed,reason:passed?'':'value'};
+      }
+
       function checkGateBehavior() {
         const gate = document.querySelector('.gate-arm');
         if (!gate) return {found:false,passed:false,reason:'target'};
@@ -334,7 +360,7 @@
             result = checkPseudoContent(data.check);
           } else if (data.check.mode === 'layerPriority') {
             result = checkLayerPriority(data.check);
-          } else if (data.check.mode === 'gateBehavior') {
+          } else if (data.check.mode === 'importantOverride') {\n            result = checkImportantOverride(data.check);\n          } else if (data.check.mode === 'gateBehavior') {
             result = checkGateBehavior();
           } else if (data.check.mode === 'selector') {
             const pseudoPattern = /::(before|after|first-letter|first-line|selection|placeholder)\b/g;
