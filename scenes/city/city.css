@@ -220,3 +220,10 @@ body{overflow:hidden}
 .patrol-unit:before{left:1px}.patrol-unit:after{right:1px}
 .patrol-unit.is-arrived{border-color:#e0e0d4;background:#82958f}
 @media(max-width:600px){.riverside-district{left:2%;width:42%;height:20%;min-height:86px}.festival-plaza{left:24%;width:53%}.festival-toggle{font-size:6px;padding:2px 4px}}
+
+
+/* Scene-specific systems stay out of ordinary CSS lessons. */
+.gate-system,.district-south,.riverside-district{display:none}
+body.scene-profile-gate .gate-system{display:block}
+body.scene-profile-dispatcher .district-south{display:flex}
+body.scene-profile-festival .riverside-district{display:block}
