@@ -312,6 +312,9 @@
       function checkGateBehavior() {
         const gate = document.querySelector('.gate-arm');
         if (!gate) return {found:false,passed:false,reason:'target'};
+        const crossing = gate.closest('.gate-system');
+        const signal = crossing?.querySelector('.signal-switch');
+        const originalOpen = gate.classList.contains('is-open');
         const originalTransition = gate.style.transition;
         const originalAnimation = gate.style.animation;
         const configured = getComputedStyle(gate);
@@ -333,15 +336,27 @@
         gate.classList.remove('is-open');
         const closedAgain = getComputedStyle(gate).transform;
         void gate.offsetWidth;
-        gate.style.transition = originalTransition;
-        gate.style.animation = originalAnimation;
-        gate.dataset.gateState = 'closed';
         const noInfiniteAnimation = closedAnimation === 'none' && openAnimation === 'none';
         const noResidualTransition = gate.getAnimations().length === 0;
+
+        // Проверка не должна оставлять сцену в другом состоянии.
+        // Восстанавливаем и визуальный класс, и связанные системные атрибуты.
+        gate.style.transition = 'none';
+        gate.style.animation = originalAnimation;
+        gate.classList.toggle('is-open', originalOpen);
+        gate.dataset.gateState = originalOpen ? 'open' : 'closed';
+        crossing?.classList.toggle('signal-is-go', originalOpen);
+        if (signal) {
+          signal.textContent = originalOpen ? 'Сигнал: разрешение' : 'Сигнал: запрет';
+          signal.setAttribute('aria-pressed', String(originalOpen));
+        }
+        void gate.offsetWidth;
+        gate.style.transition = originalTransition;
+        gate.style.animation = originalAnimation;
+
         const passed = closed !== open && open !== 'none' && reset === closed && openAgain === open && closedAgain === closed && hasTransition && noInfiniteAnimation && noResidualTransition;
         return {found:true,passed,reason:passed?'':'value'};
       }
-
       window.addEventListener('message', event => {
         if (event.source !== window.parent || !event.data) return;
         const data = event.data;
