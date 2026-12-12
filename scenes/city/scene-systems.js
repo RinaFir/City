@@ -83,7 +83,9 @@
     card.querySelector('.building-card-floors').textContent = '';
     buildings.concat(Array.from(south.querySelectorAll('.building'))).forEach(item => item.classList.remove('is-selected'));
   };
-  // The card is intentionally passive: the player implements selection in the JS mission.
+  // Кнопка закрытия — системный элемент интерфейса и должна работать
+  // независимо от пользовательского обработчика выбора здания.
+  card.querySelector('.building-card-close').addEventListener('click', closeCard);
 
   window.addEventListener('message', event => {
     if (event.source !== window.parent || !event.data) return;
