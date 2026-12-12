@@ -22,16 +22,18 @@
 
   const signal = crossing.querySelector('.signal-switch');
   const gate = crossing.querySelector('.gate-arm');
-  let gateOpen = false;
   const setGate = open => {
-    gateOpen = !!open;
+    const gateOpen = !!open;
     gate.classList.toggle('is-open', gateOpen);
     gate.dataset.gateState = gateOpen ? 'open' : 'closed';
     crossing.classList.toggle('signal-is-go', gateOpen);
     signal.textContent = gateOpen ? 'Сигнал: разрешение' : 'Сигнал: запрет';
     signal.setAttribute('aria-pressed', String(gateOpen));
   };
-  signal.addEventListener('click', () => setGate(!gateOpen));
+  // DOM является источником истины: после остановки пользовательского JS
+  // runtime восстанавливает DOM-снимок, поэтому отдельная переменная состояния
+  // могла бы рассинхронизироваться с классом is-open.
+  signal.addEventListener('click', () => setGate(!gate.classList.contains('is-open')));
   window.addEventListener('message', event => {
     if (event.source !== window.parent || !event.data) return;
     if (event.data.type === 'NOCTURNE_SET_GATE_STATE') setGate(event.data.open === true);
