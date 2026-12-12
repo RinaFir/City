@@ -240,6 +240,7 @@
     const zone=city.querySelector('.riverside-district'),unit=zone?.querySelector('.patrol-unit');
     const stops=Array.from(zone?.querySelectorAll('.patrol-stop')||[]);
     if(!zone||!unit||stops.length!==3||!source.trim()) return {found:false,passed:false,reason:'target'};
+    stop();
     const originalRAF=window.requestAnimationFrame,originalCancel=window.cancelAnimationFrame,queue=[];
     window.requestAnimationFrame=callback=>{queue.push(callback);return queue.length;};
     window.cancelAnimationFrame=()=>{};
