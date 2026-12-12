@@ -5,12 +5,75 @@
   let registered = [];
   let cleanups = [];
 
+  // Сохраняем исходное DOM-дерево после сборки сцены. При остановке
+  // пользовательского JS возвращаем атрибуты, текст и исходные узлы,
+  // не пересоздавая их: системные обработчики сцены остаются на месте.
+  function captureNode(node) {
+    const snapshot = {
+      node,
+      value: node.nodeType === Node.TEXT_NODE || node.nodeType === Node.COMMENT_NODE ? node.nodeValue : null,
+      attributes: node.nodeType === Node.ELEMENT_NODE
+        ? Array.from(node.attributes, attr => [attr.name, attr.value])
+        : null,
+      children: Array.from(node.childNodes, captureNode)
+    };
+    if (node instanceof HTMLInputElement) {
+      snapshot.formState = {value:node.value,checked:node.checked,indeterminate:node.indeterminate};
+    } else if (node instanceof HTMLTextAreaElement) {
+      snapshot.formState = {value:node.value};
+    } else if (node instanceof HTMLSelectElement) {
+      snapshot.formState = {selectedIndex:node.selectedIndex};
+    } else if (node instanceof HTMLOptionElement) {
+      snapshot.formState = {selected:node.selected};
+    }
+    return snapshot;
+  }
+
+  function restoreNode(snapshot) {
+    const node = snapshot.node;
+    if (snapshot.attributes) {
+      const keep = new Set(snapshot.attributes.map(([name]) => name));
+      Array.from(node.attributes).forEach(attr => {
+        if (!keep.has(attr.name)) node.removeAttribute(attr.name);
+      });
+      snapshot.attributes.forEach(([name,value]) => node.setAttribute(name,value));
+    } else if (snapshot.value !== null) {
+      node.nodeValue = snapshot.value;
+    }
+
+    const originalChildren = snapshot.children.map(child => child.node);
+    Array.from(node.childNodes).forEach(child => {
+      if (!originalChildren.includes(child)) node.removeChild(child);
+    });
+    snapshot.children.forEach(child => {
+      restoreNode(child);
+      node.appendChild(child.node);
+    });
+
+    if (snapshot.formState) {
+      if (node instanceof HTMLInputElement) {
+        node.value = snapshot.formState.value;
+        node.checked = snapshot.formState.checked;
+        node.indeterminate = snapshot.formState.indeterminate;
+      } else if (node instanceof HTMLTextAreaElement) {
+        node.value = snapshot.formState.value;
+      } else if (node instanceof HTMLSelectElement) {
+        node.selectedIndex = snapshot.formState.selectedIndex;
+      } else if (node instanceof HTMLOptionElement) {
+        node.selected = snapshot.formState.selected;
+      }
+    }
+  }
+
+  const initialCityState = city ? captureNode(city) : null;
+
   function stop() {
     if (controller) controller.abort();
     cleanups.forEach(fn => { try { fn(); } catch (_) {} });
     cleanups = [];
     controller = null;
     registered = [];
+    if (initialCityState) restoreNode(initialCityState);
   }
 
   function run(code) {
@@ -129,6 +192,13 @@
     const secondOK = card.querySelector('.building-card-name').textContent === second.dataset.buildingName &&
       card.querySelector('.building-card-type').textContent.includes(second.dataset.buildingType) &&
       card.querySelector('.building-card-floors').textContent.includes(second.dataset.floors);
+    const closeButton = card.querySelector('.building-card-close');
+    if (closeButton) click(closeButton);
+    const buttonClosed = !!closeButton && card.hidden && !city.querySelector('.is-selected') &&
+      !card.querySelector('.building-card-name').textContent &&
+      !card.querySelector('.building-card-type').textContent &&
+      !card.querySelector('.building-card-floors').textContent;
+    click(first);
     click(city);
     const closed = card.hidden && !city.querySelector('.is-selected') &&
       !card.querySelector('.building-card-name').textContent &&
@@ -140,7 +210,7 @@
     stop(); resetCard(); click(first);
     const cleanup = card.hidden && !first.classList.contains('is-selected');
     run(source);
-    const passed = firstOK && onlyOne && secondOK && closed && delegated && repeat && cleanup;
+    const passed = firstOK && onlyOne && secondOK && buttonClosed && closed && delegated && repeat && cleanup;
     return {found:true,passed,reason:passed?'':'behavior'};
   }
 
