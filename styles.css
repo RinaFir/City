@@ -385,3 +385,11 @@
   }
 }
 
+
+
+/* Keep the actual controls above the scene on narrow touch screens. */
+.topbar,.app,.topics,.workspace,.scene-panel,.task-panel{position:relative}
+.topbar{z-index:20}
+.topics{z-index:15;isolation:isolate}
+.topic,.button,.editor-mode button,.class-chip,.legend-group summary,.reference summary,.help summary{position:relative;z-index:2;pointer-events:auto;touch-action:manipulation}
+.city-frame{position:relative;z-index:1}
