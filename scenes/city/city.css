@@ -197,3 +197,26 @@ body{overflow:hidden}
 }
 
 .service-house.is-dispatched{outline:2px solid #d6b66e;outline-offset:3px;filter:brightness(1.25)}
+
+/* Набережная — дополнительная часть исходной городской сцены. */
+.riverside-district{position:absolute;z-index:6;left:2.5%;bottom:2.5%;width:35%;height:23%;min-height:92px;border:1px solid #8795a044;background:linear-gradient(180deg,#526174,#39495b 20%,#26364a);box-shadow:inset 0 8px 18px #101b2b55;overflow:hidden}
+.riverside-district:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 9%,#b5c0c50c 9.2% 9.5%,transparent 9.7% 18%);pointer-events:none}
+.riverside-rail{position:absolute;left:0;right:0;top:13%;height:3px;background:#a0aab2;border-top:1px solid #d2d7d766;opacity:.65}
+.festival-plaza{position:absolute;z-index:2;left:27%;top:20%;width:47%;height:67%;border:1px solid #9aa8b044;background:linear-gradient(145deg,#46566a,#2c3c50 70%,#1d2c40);display:flex;align-items:center;justify-content:center}
+.festival-stage{position:absolute;left:28%;top:28%;width:44%;height:45%;display:grid;place-items:center;border:1px solid #aeb8bf88;background:linear-gradient(180deg,#667587,#34465a);color:#d3d9db;font:8px monospace;letter-spacing:1px}
+.festival-lights{position:absolute;left:12%;right:12%;top:13%;display:flex;justify-content:space-between}
+.festival-light{display:block;width:5px;height:5px;border-radius:50%;background:#a5b3b7;opacity:.42}
+.festival-light.is-on{opacity:1;background:#e2d6b7;box-shadow:0 0 7px #d4d0b488}
+.festival-plaza.is-live{border-color:#b9c3c0;background:linear-gradient(145deg,#596b79,#344b5a 70%,#253b4c)}
+.festival-plaza.is-live .festival-stage{border-color:#c5c9c4;background:linear-gradient(180deg,#82909a,#43596a)}
+.festival-toggle{position:absolute;z-index:4;bottom:3px;left:50%;transform:translateX(-50%);max-width:95%;padding:3px 6px;border:1px solid #8e9ba8;background:#1d2c40;color:#d4dbe0;font:7px monospace;white-space:nowrap;cursor:pointer}
+.patrol-stop{position:absolute;z-index:3;width:9px;height:9px;border:1px solid #d2d8d8;border-radius:50%;background:#536b78;transform:translate(-50%,-50%)}
+.riverside-district>.patrol-stop:nth-child(3){left:8%;top:62%}
+.riverside-district>.patrol-stop:nth-child(4){left:51%;top:34%}
+.riverside-district>.patrol-stop:nth-child(5){left:91%;top:62%}
+.patrol-stop.is-visited{background:#d7d5c6;border-color:#f0eee3}
+.patrol-unit{position:absolute;z-index:5;left:8%;top:62%;width:15px;height:8px;border:1px solid #c2ccd0;border-radius:2px;background:#536d7a;transform:translate(-50%,-50%);box-shadow:inset 0 -2px #263b4b}
+.patrol-unit:before,.patrol-unit:after{content:"";position:absolute;bottom:-3px;width:4px;height:4px;border-radius:50%;background:#182637}
+.patrol-unit:before{left:1px}.patrol-unit:after{right:1px}
+.patrol-unit.is-arrived{border-color:#e0e0d4;background:#82958f}
+@media(max-width:600px){.riverside-district{left:2%;width:42%;height:20%;min-height:86px}.festival-plaza{left:24%;width:53%}.festival-toggle{font-size:6px;padding:2px 4px}}

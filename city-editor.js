@@ -76,6 +76,17 @@
       ['div','Контейнер или слой','Используется для этажей, крыш и других групп сцены.'],
       ['span','Вспомогательный элемент','Используется для номера и других частей сцены.'],
       ['small','Мелкая подпись','Подпись CSS-класса на фасаде.']
+    ]},
+    {title:'7. Набережная: фестиваль и патруль',items:[
+      ['.riverside-district','Новая локация — набережная','Отдельная DOM-зона внутри той же городской сцены.'],
+      ['.riverside-rail','Ограждение набережной','Горизонтальный элемент вдоль верхнего края локации.'],
+      ['.festival-plaza','Фестивальная площадь','Контейнер зоны фестиваля; класс is-live показывает активный режим.'],
+      ['.festival-stage','Сцена фестиваля','Центральная площадка внутри фестивальной зоны.'],
+      ['.festival-lights','Контейнер световых элементов','Группа отдельных элементов festival-light.'],
+      ['.festival-light','Один световой элемент','Класс is-on включает отдельный световой элемент.'],
+      ['.festival-toggle','Переключатель фестиваля','Кнопка, по нажатию которой пользовательский JS меняет состояние фестиваля.'],
+      ['.patrol-stop','Контрольная точка патруля','Точка маршрута с координатами data-x и data-y; класс is-visited отмечает посещение.'],
+      ['.patrol-unit','Патрульная машина','DOM-объект, положение которого меняет JavaScript. Класс is-arrived отмечает конец маршрута.']
     ]}
   ];
   const renderCityLegend=()=>cityLegend.map(group=>'<details class="legend-group"><summary>'+group.title+' <span>'+group.items.length+'</span></summary><div class="class-list">'+group.items.map(([selector,label,description])=>'<button type="button" class="class-chip" data-selector="'+selector.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" title="'+description.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'"><code>'+selector+'</code><span><strong>'+label+'</strong>'+description+'</span></button>').join('')+'</div></details>').join('')+'<p class="legend-note">Точка обозначает класс, # — ID, квадратные скобки — атрибут, тег пишется без префикса. Нажатие на элемент вставляет его селектор в редактор.</p>';

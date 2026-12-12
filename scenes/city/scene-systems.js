@@ -93,4 +93,24 @@
     if (event.source !== window.parent || !event.data) return;
     if (event.data.type === 'NOCTURNE_RESET_SCENE') closeCard();
   });
+
+  // Дополнительная локация набережной для фестиваля и маршрутной практики.
+  const riverside = document.createElement('section');
+  riverside.className = 'riverside-district';
+  riverside.dataset.district = 'riverside';
+  riverside.setAttribute('aria-label', 'Набережная');
+  riverside.innerHTML = `
+    <div class="riverside-rail" aria-hidden="true"></div>
+    <div class="festival-plaza">
+      <div class="festival-stage"><span>STAGE</span></div>
+      <div class="festival-lights" aria-hidden="true"><i class="festival-light"></i><i class="festival-light"></i><i class="festival-light"></i><i class="festival-light"></i><i class="festival-light"></i></div>
+      <button type="button" class="festival-toggle">Фестиваль · выкл.</button>
+    </div>
+    <div class="patrol-stop" data-x="8" data-y="62" aria-label="Контрольная точка 1"></div>
+    <div class="patrol-stop" data-x="51" data-y="34" aria-label="Контрольная точка 2"></div>
+    <div class="patrol-stop" data-x="91" data-y="62" aria-label="Контрольная точка 3"></div>
+    <div class="patrol-unit" aria-label="Патруль"></div>
+  `;
+  city.appendChild(riverside);
+
 })();

@@ -13,7 +13,7 @@
     effects: css.effects,
     javascript: {
       title: 'JavaScript · городские системы',
-      tasks: [...js.events.tasks, ...js.domSelection.tasks]
+      tasks: [...js.events.tasks, ...js.domSelection.tasks, ...js.festivalPatrol.tasks]
     }
   };
 })();
